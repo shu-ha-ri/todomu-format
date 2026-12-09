@@ -1,0 +1,9 @@
+{
+  // The library alone, without Node's types: src/ must run in a browser,
+  // so a Buffer or a node: import fails this check.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": []
+  },
+  "include": ["src"]
+}

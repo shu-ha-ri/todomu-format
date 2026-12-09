@@ -1,0 +1,59 @@
+{
+  "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#users('sam')/todo/lists('AAMkADIyAAAhrbPWAAA%3D')/tasks(checklistItems())",
+  "@odata.nextLink": "https://graph.microsoft.com/v1.0/me/todo/lists/AAMkADIyAAAhrbPWAAA=/tasks?$expand=checklistItems&$top=100&$skip=100",
+  "value": [
+    {
+      "@odata.etag": "W/\"t1\"",
+      "importance": "high",
+      "isReminderOn": true,
+      "status": "notStarted",
+      "title": "Renew passport",
+      "createdDateTime": "2026-10-01T08:00:00.0000000Z",
+      "lastModifiedDateTime": "2026-10-02T08:00:00.0000000Z",
+      "hasAttachments": true,
+      "categories": ["Admin", "Travel"],
+      "id": "t1",
+      "body": {
+        "content": "<html><body><p>Photos from the shop &amp; the old passport.</p></body></html>",
+        "contentType": "html"
+      },
+      "dueDateTime": { "dateTime": "2026-11-10T00:00:00.0000000", "timeZone": "UTC" },
+      "reminderDateTime": { "dateTime": "2026-11-10T07:30:00.0000000", "timeZone": "UTC" },
+      "checklistItems": [
+        { "displayName": "Book photo", "isChecked": true, "id": "c1" },
+        { "displayName": "Fill in form", "isChecked": false, "id": "c2" }
+      ]
+    },
+    {
+      "@odata.etag": "W/\"t2\"",
+      "importance": "normal",
+      "isReminderOn": false,
+      "status": "notStarted",
+      "title": "Bins out",
+      "hasAttachments": false,
+      "categories": [],
+      "id": "t2",
+      "body": { "content": "", "contentType": "text" },
+      "dueDateTime": { "dateTime": "2026-11-09T23:00:00.0000000", "timeZone": "UTC" },
+      "recurrence": {
+        "pattern": {
+          "type": "weekly",
+          "interval": 2,
+          "month": 0,
+          "dayOfMonth": 0,
+          "daysOfWeek": ["tuesday"],
+          "firstDayOfWeek": "sunday",
+          "index": "first"
+        },
+        "range": {
+          "type": "noEnd",
+          "startDate": "2026-11-10",
+          "endDate": "0001-01-01",
+          "recurrenceTimeZone": "UTC",
+          "numberOfOccurrences": 0
+        }
+      },
+      "checklistItems": []
+    }
+  ]
+}

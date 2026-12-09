@@ -1,0 +1,41 @@
+[package]
+name = "todomu-vectors"
+description = "The format's test vectors (docs/spec/vectors, issue #119): generated from the core with fixed seeds, and checked against it."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+keywords = ["todomu", "test-vectors"]
+categories = ["development-tools::testing"]
+
+[[bin]]
+name = "todomu-vectors"
+path = "src/main.rs"
+
+[dependencies]
+todomu-hlc.workspace = true
+todomu-ordering.workspace = true
+todomu-recurrence.workspace = true
+todomu-model.workspace = true
+todomu-crypto.workspace = true
+todomu-protocol.workspace = true
+todomu-sync = { workspace = true, features = ["forge"] }
+# The reference relay (server/relay), for the vectors that need one.
+serde.workspace = true
+serde_json.workspace = true
+postcard.workspace = true
+chrono.workspace = true
+chrono-tz.workspace = true
+uuid.workspace = true
+
+[features]
+# The relay vectors that run the reference relay (`relay-challenge`,
+# `relay-exchange`) and its defaults in `limits`. The library's own repo
+# (scripts/format-repo.sh) has no relay; there they are skipped.
+default = []
+relay = []
+
+[lints]
+workspace = true

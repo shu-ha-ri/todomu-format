@@ -1,0 +1,109 @@
+# The Todomu reference library's workspace, assembled from Todomu's
+# repository by scripts/format-repo.sh.
+
+[workspace]
+resolver = "3"
+members = [
+    "core/crates/hlc",
+    "core/crates/ordering",
+    "core/crates/recurrence",
+    "core/crates/model",
+    "core/crates/reminders",
+    "core/crates/crypto",
+    "core/crates/protocol",
+    "core/crates/sync",
+    "core/crates/store",
+    "core/crates/client",
+    "core/crates/todomu",
+    "core/crates/wasm",
+    "core/vectors",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+publish = false
+license = "MIT OR Apache-2.0"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[workspace.dependencies]
+# internal. The library crates carry their own version (issue #120).
+todomu-hlc = { path = "core/crates/hlc", version = "0.1.0" }
+todomu-ordering = { path = "core/crates/ordering", version = "0.1.0" }
+todomu-recurrence = { path = "core/crates/recurrence", version = "0.1.0" }
+todomu-model = { path = "core/crates/model", version = "0.1.0" }
+todomu-reminders = { path = "core/crates/reminders", version = "0.1.0" }
+todomu-crypto = { path = "core/crates/crypto", version = "0.1.0" }
+todomu-protocol = { path = "core/crates/protocol", version = "0.1.0" }
+todomu-sync = { path = "core/crates/sync", version = "0.1.0" }
+todomu-store = { path = "core/crates/store", version = "0.1.0" }
+todomu-client = { path = "core/crates/client", version = "0.1.0" }
+
+# external
+serde = { version = "1", features = ["derive"] }
+uuid = { version = "1", default-features = false, features = ["serde", "std"] }
+chrono = { version = "0.4", default-features = false, features = ["std", "serde"] }
+chrono-tz = { version = "0.10", features = ["serde"] }
+thiserror = "2"
+# Op encoding (stable wire format since 1.0).
+postcard = { version = "1", default-features = false, features = ["alloc"] }
+# 0.2 with "js" so the core builds for wasm32-unknown-unknown.
+getrandom = { version = "0.2", features = ["js"] }
+
+# crypto (RustCrypto / dalek; see docs/adr/0002)
+chacha20poly1305 = { version = "0.10", default-features = false, features = ["alloc"] }
+x25519-dalek = { version = "2", default-features = false, features = ["static_secrets", "zeroize"] }
+ed25519-dalek = { version = "2", default-features = false, features = ["std", "zeroize"] }
+hkdf = "0.12"
+sha2 = "0.10"
+zeroize = { version = "1", features = ["derive"] }
+base64 = "0.22"
+hmac = "0.12"
+# The BIP39 English word list for recovery phrases (docs/adr/0018).
+bip39 = { version = "3", default-features = false }
+# ML-KEM-768 for hybrid member wraps (docs/adr/0030). Pinned exactly:
+# portable code only (the core calls `mlkem768::portable`, and
+# .cargo/config.toml keeps the unverified NEON/AVX2 paths out of the
+# build), no `rand` (randomness comes from getrandom like everywhere else).
+libcrux-ml-kem = { version = "=0.0.11", default-features = false, features = ["mlkem768"] }
+
+# bindings (see docs/adr/0008). wasm-bindgen is pinned exactly: the
+# wasm-bindgen CLI that post-processes the module must be the same version.
+uniffi = "0.32"
+wasm-bindgen = "=0.2.130"
+js-sys = "0.3.107"
+serde-wasm-bindgen = "0.6"
+tsify = { version = "0.5.8", default-features = false, features = ["js"] }
+
+# dev / sim
+proptest = "1"
+rand = "0.8"
+rand_chacha = "0.3"
+# The test vectors' files (core/vectors, issue #119).
+serde_json = "1"
+
+[profile.test]
+opt-level = 1
+
+# The web app's core (apps/web/scripts/build-core.sh), which every first
+# visit downloads: built for size (issue #68, docs/adr/0008). Only that
+# script uses it; the native builds keep the plain release profile.
+# wasm32 aborts on panic anyway; saying so keeps unwinding code out.
+[profile.wasm-release]
+inherits = "release"
+lto = true
+codegen-units = 1
+opt-level = "z"
+panic = "abort"
+
+# Except SHA-256, which the proof of work runs a million times at sign-up:
+# about 0.29 s instead of 0.40 s at "z", for 1 KB more.
+[profile.wasm-release.package.sha2]
+opt-level = 3

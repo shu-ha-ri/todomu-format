@@ -1,0 +1,36 @@
+{
+  "name": "@todomu/core",
+  "version": "0.1.0",
+  "description": "Todomu's reference library for JavaScript: read and write end-to-end encrypted Todomu task lists. WebAssembly, sans-I/O.",
+  "license": "MIT OR Apache-2.0",
+  "private": true,
+  "type": "module",
+  "keywords": ["todomu", "todo", "tasks", "sync", "e2ee", "wasm"],
+  "exports": {
+    ".": {
+      "node": {
+        "types": "./node/todomu_wasm.d.cts",
+        "default": "./node/todomu_wasm.cjs"
+      },
+      "default": {
+        "types": "./web/todomu_wasm.d.ts",
+        "default": "./web/todomu_wasm.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "types": "./web/todomu_wasm.d.ts",
+  "files": [
+    "node/",
+    "web/",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE"
+  ],
+  "sideEffects": [
+    "./web/todomu_wasm.js"
+  ],
+  "engines": {
+    "node": ">=20"
+  }
+}

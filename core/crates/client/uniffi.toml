@@ -1,0 +1,7 @@
+[bindings.swift]
+module_name = "TodomuCore"
+ffi_module_name = "TodomuCoreFFI"
+ffi_module_filename = "TodomuCoreFFI"
+
+[bindings.kotlin]
+package_name = "todomu.core"

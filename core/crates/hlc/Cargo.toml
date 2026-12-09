@@ -1,0 +1,23 @@
+[package]
+name = "todomu-hlc"
+description = "Hybrid logical clock for ordering ops across devices."
+# The library's own version, following semver (issue #120).
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+keywords = ["clock", "hlc", "crdt", "sync"]
+categories = ["algorithms", "date-and-time"]
+
+[dependencies]
+serde.workspace = true
+uuid.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

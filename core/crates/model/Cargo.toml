@@ -1,0 +1,29 @@
+[package]
+name = "todomu-model"
+description = "Core types, invariants and derived views (Today, Someday, …)."
+# The library's own version, following semver (issue #120).
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+keywords = ["todo", "tasks", "crdt"]
+categories = ["data-structures"]
+
+[dependencies]
+todomu-hlc.workspace = true
+todomu-ordering.workspace = true
+todomu-recurrence.workspace = true
+serde.workspace = true
+uuid.workspace = true
+chrono.workspace = true
+getrandom.workspace = true
+chrono-tz.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

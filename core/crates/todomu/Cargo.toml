@@ -1,0 +1,32 @@
+[package]
+name = "todomu"
+description = "The reference implementation of the Todomu format: end-to-end encrypted task lists that sync through a relay. Sans-I/O."
+# The library's own version, following semver (issue #120); 1.0 when it
+# is published and the API has settled.
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+keywords = ["todo", "tasks", "sync", "e2ee", "crdt"]
+categories = ["api-bindings", "cryptography", "data-structures"]
+
+[dependencies]
+todomu-client.workspace = true
+todomu-hlc.workspace = true
+todomu-ordering.workspace = true
+todomu-recurrence.workspace = true
+todomu-model.workspace = true
+todomu-crypto.workspace = true
+todomu-protocol.workspace = true
+todomu-sync.workspace = true
+todomu-store.workspace = true
+todomu-reminders.workspace = true
+
+[dev-dependencies]
+# The examples make real HTTP calls; the library itself does no I/O.
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "rustls-tls"] }
+
+[lints]
+workspace = true

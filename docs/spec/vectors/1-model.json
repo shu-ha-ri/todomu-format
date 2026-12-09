@@ -1,0 +1,1124 @@
+{
+  "format": 1,
+  "section": "1-model.md",
+  "title": "The data model",
+  "vectors": [
+    {
+      "name": "tag-trimmed-and-hashes-dropped",
+      "description": "Leading white space and `#` are dropped and the ends trimmed. The name as typed isn't in stored form, so a write of it is ignored.",
+      "spec": "1-model.md#17-tags",
+      "kind": "tag-name",
+      "input": {
+        "name": "  #Errands  "
+      },
+      "expect": {
+        "stored": "Errands",
+        "write_stands": false
+      }
+    },
+    {
+      "name": "tag-stored-form-stands",
+      "description": "A name already in stored form: a write of it puts the tag on the task.",
+      "spec": "1-model.md#17-tags",
+      "kind": "tag-name",
+      "input": {
+        "name": "Errands"
+      },
+      "expect": {
+        "stored": "Errands",
+        "write_stands": true
+      }
+    },
+    {
+      "name": "tag-at-sign-kept",
+      "description": "`@` isn't special: `@errands` keeps it.",
+      "spec": "1-model.md#17-tags",
+      "kind": "tag-name",
+      "input": {
+        "name": "@errands"
+      },
+      "expect": {
+        "stored": "@errands",
+        "write_stands": true
+      }
+    },
+    {
+      "name": "tag-white-space-runs",
+      "description": "Every run of white space (Unicode White_Space, a no-break space included) becomes one space; a write with the run is ignored.",
+      "spec": "1-model.md#17-tags",
+      "kind": "tag-name",
+      "input": {
+        "name": "a \t  b"
+      },
+      "expect": {
+        "stored": "a b",
+        "write_stands": false
+      }
+    },
+    {
+      "name": "tag-control-character",
+      "description": "A control character makes it no tag name.",
+      "spec": "1-model.md#17-tags",
+      "kind": "tag-name",
+      "input": {
+        "name": "milk\u0007"
+      },
+      "expect": {
+        "stored": null,
+        "write_stands": false
+      }
+    },
+    {
+      "name": "tag-hash-space-hash",
+      "description": "Leading `#`s and white space are dropped until neither leads, so `# #x` is stored as `x`; a write of `# #x` as given is ignored.",
+      "spec": "1-model.md#17-tags",
+      "kind": "tag-name",
+      "input": {
+        "name": "# #x"
+      },
+      "expect": {
+        "stored": "x",
+        "write_stands": false
+      }
+    },
+    {
+      "name": "tag-hash-x-ignored",
+      "description": "`#x` isn't in stored form, so a write of it is ignored; a writer stores `x`.",
+      "spec": "1-model.md#17-tags",
+      "kind": "tag-name",
+      "input": {
+        "name": "#x"
+      },
+      "expect": {
+        "stored": "x",
+        "write_stands": false
+      }
+    },
+    {
+      "name": "tag-50-characters",
+      "description": "50 characters is the longest name; characters are Unicode scalar values, so 50 `é` (100 bytes) fit.",
+      "spec": "1-model.md#17-tags",
+      "kind": "tag-name",
+      "input": {
+        "name": {
+          "repeat": "é",
+          "times": 50
+        }
+      },
+      "expect": {
+        "stored": "éééééééééééééééééééééééééééééééééééééééééééééééééé",
+        "write_stands": true
+      }
+    },
+    {
+      "name": "tag-51-characters",
+      "description": "51 characters is too long: no tag name.",
+      "spec": "1-model.md#17-tags",
+      "kind": "tag-name",
+      "input": {
+        "name": {
+          "repeat": "x",
+          "times": 51
+        }
+      },
+      "expect": {
+        "stored": null,
+        "write_stands": false
+      }
+    },
+    {
+      "name": "task-title-no-limit",
+      "description": "A task title has no limit of its own: 100 000 characters stand.",
+      "spec": "1-model.md#14-tasks",
+      "kind": "field-write",
+      "input": {
+        "field": "task-title",
+        "value": {
+          "repeat": "x",
+          "times": 100000
+        }
+      },
+      "expect": {
+        "stands": true
+      }
+    },
+    {
+      "name": "task-notes-no-limit",
+      "description": "Nor do notes: 100 000 characters stand.",
+      "spec": "1-model.md#14-tasks",
+      "kind": "field-write",
+      "input": {
+        "field": "task-notes",
+        "value": {
+          "repeat": "x",
+          "times": 100000
+        }
+      },
+      "expect": {
+        "stands": true
+      }
+    },
+    {
+      "name": "list-name-no-limit",
+      "description": "A list name has no limit of its own: 100 000 characters stand.",
+      "spec": "1-model.md#13-list-fields",
+      "kind": "field-write",
+      "input": {
+        "field": "list-name",
+        "value": {
+          "repeat": "x",
+          "times": 100000
+        }
+      },
+      "expect": {
+        "stands": true
+      }
+    },
+    {
+      "name": "comment-line-breaks-kept",
+      "description": "Line breaks inside a comment are kept.",
+      "spec": "1-model.md#19-comments",
+      "kind": "comment-text",
+      "input": {
+        "text": "Two bottles\n\nOat, not soy"
+      },
+      "expect": {
+        "accepted": true
+      }
+    },
+    {
+      "name": "comment-empty",
+      "description": "An empty text refuses the whole op: the title change in it doesn't happen either.",
+      "spec": "1-model.md#19-comments",
+      "kind": "comment-text",
+      "input": {
+        "text": ""
+      },
+      "expect": {
+        "accepted": false
+      }
+    },
+    {
+      "name": "comment-untrimmed",
+      "description": "A text with white space at an end isn't trimmed: the whole op is refused.",
+      "spec": "1-model.md#19-comments",
+      "kind": "comment-text",
+      "input": {
+        "text": "Two bottles\n"
+      },
+      "expect": {
+        "accepted": false
+      }
+    },
+    {
+      "name": "comment-4000-characters",
+      "description": "4 000 characters is the longest text; 4 000 four-byte characters (16 000 bytes) fit.",
+      "spec": "1-model.md#19-comments",
+      "kind": "comment-text",
+      "input": {
+        "text": {
+          "repeat": "😀",
+          "times": 4000
+        }
+      },
+      "expect": {
+        "accepted": true
+      }
+    },
+    {
+      "name": "comment-4001-characters",
+      "description": "A text of 4 001 characters refuses the whole op.",
+      "spec": "1-model.md#19-comments",
+      "kind": "comment-text",
+      "input": {
+        "text": {
+          "repeat": "x",
+          "times": 4001
+        }
+      },
+      "expect": {
+        "accepted": false
+      }
+    },
+    {
+      "name": "attachment-relay-one-chunk",
+      "description": "A 5-byte file on the relay: one chunk hash.",
+      "spec": "1-model.md#110-attachments-and-their-file-records",
+      "kind": "field-write",
+      "input": {
+        "field": "task-attachment",
+        "value": {
+          "chunks": 1,
+          "media_type": "application/pdf",
+          "name": "scan.pdf",
+          "places": [
+            "relay"
+          ],
+          "size": 5,
+          "thumbnail": null
+        }
+      },
+      "expect": {
+        "stands": true
+      }
+    },
+    {
+      "name": "attachment-empty-file-one-chunk",
+      "description": "An empty file still has one chunk.",
+      "spec": "1-model.md#110-attachments-and-their-file-records",
+      "kind": "field-write",
+      "input": {
+        "field": "task-attachment",
+        "value": {
+          "chunks": 1,
+          "media_type": "application/pdf",
+          "name": "scan.pdf",
+          "places": [
+            "relay"
+          ],
+          "size": 0,
+          "thumbnail": null
+        }
+      },
+      "expect": {
+        "stands": true
+      }
+    },
+    {
+      "name": "attachment-chunks-per-started-mib",
+      "description": "1 MiB and one byte needs two chunk hashes; one is ignored.",
+      "spec": "1-model.md#110-attachments-and-their-file-records",
+      "kind": "field-write",
+      "input": {
+        "field": "task-attachment",
+        "value": {
+          "chunks": 1,
+          "media_type": "application/pdf",
+          "name": "scan.pdf",
+          "places": [
+            "relay"
+          ],
+          "size": 1048577,
+          "thumbnail": null
+        }
+      },
+      "expect": {
+        "stands": false
+      }
+    },
+    {
+      "name": "attachment-relay-past-10-mib",
+      "description": "10 MiB and one byte on the relay is too big.",
+      "spec": "1-model.md#110-attachments-and-their-file-records",
+      "kind": "field-write",
+      "input": {
+        "field": "task-attachment",
+        "value": {
+          "chunks": 11,
+          "media_type": "application/pdf",
+          "name": "scan.pdf",
+          "places": [
+            "relay"
+          ],
+          "size": 10485761,
+          "thumbnail": null
+        }
+      },
+      "expect": {
+        "stands": false
+      }
+    },
+    {
+      "name": "attachment-links-only-1-gib",
+      "description": "Behind links only, a file may be 1 GiB; a link starts with `https://` in any case.",
+      "spec": "1-model.md#110-attachments-and-their-file-records",
+      "kind": "field-write",
+      "input": {
+        "field": "task-attachment",
+        "value": {
+          "chunks": 1024,
+          "media_type": "video/mp4",
+          "name": "film.mp4",
+          "places": [
+            {
+              "link": "HTTPS://cloud.example.org/f"
+            }
+          ],
+          "size": 1073741824,
+          "thumbnail": null
+        }
+      },
+      "expect": {
+        "stands": true
+      }
+    },
+    {
+      "name": "attachment-link-not-https",
+      "description": "A link that isn't `https://` is ignored.",
+      "spec": "1-model.md#110-attachments-and-their-file-records",
+      "kind": "field-write",
+      "input": {
+        "field": "task-attachment",
+        "value": {
+          "chunks": 1,
+          "media_type": "application/pdf",
+          "name": "scan.pdf",
+          "places": [
+            {
+              "link": "http://cloud.example.org/f"
+            }
+          ],
+          "size": 5,
+          "thumbnail": null
+        }
+      },
+      "expect": {
+        "stands": false
+      }
+    },
+    {
+      "name": "attachment-link-with-space",
+      "description": "A link holding a space (byte 0x20) is ignored: a link is bytes 0x21 to 0x7E.",
+      "spec": "1-model.md#110-attachments-and-their-file-records",
+      "kind": "field-write",
+      "input": {
+        "field": "task-attachment",
+        "value": {
+          "chunks": 1,
+          "media_type": "application/pdf",
+          "name": "scan.pdf",
+          "places": [
+            {
+              "link": "https://cloud.example.org/my scan"
+            }
+          ],
+          "size": 5,
+          "thumbnail": null
+        }
+      },
+      "expect": {
+        "stands": false
+      }
+    },
+    {
+      "name": "attachment-inline-32-kib",
+      "description": "An inline file of exactly 32 KiB, its size matching, no chunks.",
+      "spec": "1-model.md#110-attachments-and-their-file-records",
+      "kind": "field-write",
+      "input": {
+        "field": "task-attachment",
+        "value": {
+          "chunks": 0,
+          "media_type": "text/plain",
+          "name": "note.txt",
+          "places": [
+            {
+              "inline": {
+                "repeat": "61",
+                "times": 32768
+              }
+            }
+          ],
+          "size": 32768,
+          "thumbnail": null
+        }
+      },
+      "expect": {
+        "stands": true
+      }
+    },
+    {
+      "name": "attachment-inline-past-32-kib",
+      "description": "An inline file one byte past 32 KiB is ignored.",
+      "spec": "1-model.md#110-attachments-and-their-file-records",
+      "kind": "field-write",
+      "input": {
+        "field": "task-attachment",
+        "value": {
+          "chunks": 0,
+          "media_type": "text/plain",
+          "name": "note.txt",
+          "places": [
+            {
+              "inline": {
+                "repeat": "61",
+                "times": 32769
+              }
+            }
+          ],
+          "size": 32769,
+          "thumbnail": null
+        }
+      },
+      "expect": {
+        "stands": false
+      }
+    },
+    {
+      "name": "attachment-inline-not-alone",
+      "description": "An inline place must be the only place.",
+      "spec": "1-model.md#110-attachments-and-their-file-records",
+      "kind": "field-write",
+      "input": {
+        "field": "task-attachment",
+        "value": {
+          "chunks": 0,
+          "media_type": "text/plain",
+          "name": "note.txt",
+          "places": [
+            {
+              "inline": {
+                "repeat": "61",
+                "times": 5
+              }
+            },
+            "relay"
+          ],
+          "size": 5,
+          "thumbnail": null
+        }
+      },
+      "expect": {
+        "stands": false
+      }
+    },
+    {
+      "name": "attachment-name-untrimmed",
+      "description": "A name with white space around it is ignored.",
+      "spec": "1-model.md#110-attachments-and-their-file-records",
+      "kind": "field-write",
+      "input": {
+        "field": "task-attachment",
+        "value": {
+          "chunks": 1,
+          "media_type": "application/pdf",
+          "name": " scan.pdf",
+          "places": [
+            "relay"
+          ],
+          "size": 5,
+          "thumbnail": null
+        }
+      },
+      "expect": {
+        "stands": false
+      }
+    },
+    {
+      "name": "attachment-thumbnail-past-16-kib",
+      "description": "A thumbnail one byte past 16 KiB is ignored.",
+      "spec": "1-model.md#110-attachments-and-their-file-records",
+      "kind": "field-write",
+      "input": {
+        "field": "task-attachment",
+        "value": {
+          "chunks": 1,
+          "media_type": "image/jpeg",
+          "name": "photo.jpg",
+          "places": [
+            "relay"
+          ],
+          "size": 5,
+          "thumbnail": {
+            "repeat": "ff",
+            "times": 16385
+          }
+        }
+      },
+      "expect": {
+        "stands": false
+      }
+    },
+    {
+      "name": "chunk-seal-hello",
+      "description": "The spec's example: `hello` under key `44`×32 and file id `55`×16 is one chunk, the last, of 5 + 17 bytes.",
+      "spec": "1-model.md#1101-the-file-chunk-cipher",
+      "kind": "file-seal",
+      "input": {
+        "file_id": "55555555555555555555555555555555",
+        "key": "4444444444444444444444444444444444444444444444444444444444444444",
+        "plaintext": "68656c6c6f"
+      },
+      "expect": {
+        "chunks": [
+          "01c1241fd6524eb025e75099f40ff896ff3c2a78aff4"
+        ],
+        "hashes": [
+          "afb0b3e701c5467843b9ed86de19ffa88eea67c61b4ec1c9a6ff9b984e400932"
+        ],
+        "lengths": [
+          22
+        ]
+      }
+    },
+    {
+      "name": "chunk-seal-empty",
+      "description": "An empty file is one empty last chunk: 17 bytes, version and tag.",
+      "spec": "1-model.md#1101-the-file-chunk-cipher",
+      "kind": "file-seal",
+      "input": {
+        "file_id": "55555555555555555555555555555555",
+        "key": "4444444444444444444444444444444444444444444444444444444444444444",
+        "plaintext": ""
+      },
+      "expect": {
+        "chunks": [
+          "010257a5b4fe173b1a8514d791e331a2f9"
+        ],
+        "hashes": [
+          "632fe9514c42241ceeedd13f49cfb378df91c07a57151cc69ae260261b5061a2"
+        ],
+        "lengths": [
+          17
+        ]
+      }
+    },
+    {
+      "name": "chunk-seal-two-chunks",
+      "description": "1 MiB and one byte is two chunks: 1 MiB (not last), then 1 byte (last).",
+      "spec": "1-model.md#1101-the-file-chunk-cipher",
+      "kind": "file-seal",
+      "input": {
+        "file_id": "55555555555555555555555555555555",
+        "key": "4444444444444444444444444444444444444444444444444444444444444444",
+        "plaintext": {
+          "repeat": "00",
+          "times": 1048577
+        }
+      },
+      "expect": {
+        "hashes": [
+          "3c596ba7f9e5b7aac0c19e7c272d2301955c8cbfc6418bb3aab474d974db837e",
+          "115edd1801f72048fc001a0a37512f2d57a0bb1d2eb55d485daa5ce550ed7f4d"
+        ],
+        "lengths": [
+          1048593,
+          18
+        ]
+      }
+    },
+    {
+      "name": "chunk-open-hello",
+      "description": "The `hello` chunk opens against its hash, size and index.",
+      "spec": "1-model.md#1101-the-file-chunk-cipher",
+      "kind": "file-chunk-open",
+      "input": {
+        "chunk": "01c1241fd6524eb025e75099f40ff896ff3c2a78aff4",
+        "file_id": "55555555555555555555555555555555",
+        "hashes": [
+          "afb0b3e701c5467843b9ed86de19ffa88eea67c61b4ec1c9a6ff9b984e400932"
+        ],
+        "index": 0,
+        "key": "4444444444444444444444444444444444444444444444444444444444444444",
+        "size": 5
+      },
+      "expect": {
+        "plaintext": "68656c6c6f"
+      }
+    },
+    {
+      "name": "chunk-open-tampered",
+      "description": "One ciphertext bit flipped: the hash no longer matches, so it is refused before decrypting.",
+      "spec": "1-model.md#1101-the-file-chunk-cipher",
+      "kind": "file-chunk-open",
+      "input": {
+        "chunk": "01c1241ed6524eb025e75099f40ff896ff3c2a78aff4",
+        "file_id": "55555555555555555555555555555555",
+        "hashes": [
+          "afb0b3e701c5467843b9ed86de19ffa88eea67c61b4ec1c9a6ff9b984e400932"
+        ],
+        "index": 0,
+        "key": "4444444444444444444444444444444444444444444444444444444444444444",
+        "size": 5
+      },
+      "expect": {
+        "plaintext": null
+      }
+    },
+    {
+      "name": "chunk-open-tampered-rehashed",
+      "description": "The same flipped chunk, with a record naming its new hash: the AEAD tag fails.",
+      "spec": "1-model.md#1101-the-file-chunk-cipher",
+      "kind": "file-chunk-open",
+      "input": {
+        "chunk": "01c1241ed6524eb025e75099f40ff896ff3c2a78aff4",
+        "file_id": "55555555555555555555555555555555",
+        "hashes": [
+          "b5e3066039a05bc4f51e6451c1bf8a92eb940de44d435b67da3c9a7065acfd24"
+        ],
+        "index": 0,
+        "key": "4444444444444444444444444444444444444444444444444444444444444444",
+        "size": 5
+      },
+      "expect": {
+        "plaintext": null
+      }
+    },
+    {
+      "name": "chunk-open-unknown-version",
+      "description": "Version byte 0x02, with a record naming that chunk's hash: it can't be opened.",
+      "spec": "1-model.md#1101-the-file-chunk-cipher",
+      "kind": "file-chunk-open",
+      "input": {
+        "chunk": "02c1241fd6524eb025e75099f40ff896ff3c2a78aff4",
+        "file_id": "55555555555555555555555555555555",
+        "hashes": [
+          "790291f4c348b7575c2600f6ea62978d329500a50ee8107bdf82b962a931304a"
+        ],
+        "index": 0,
+        "key": "4444444444444444444444444444444444444444444444444444444444444444",
+        "size": 5
+      },
+      "expect": {
+        "plaintext": null
+      }
+    },
+    {
+      "name": "chunk-open-wrong-size",
+      "description": "The record says 6 bytes: the last chunk must be 6 + 17 bytes, so the 22-byte chunk is refused.",
+      "spec": "1-model.md#1101-the-file-chunk-cipher",
+      "kind": "file-chunk-open",
+      "input": {
+        "chunk": "01c1241fd6524eb025e75099f40ff896ff3c2a78aff4",
+        "file_id": "55555555555555555555555555555555",
+        "hashes": [
+          "afb0b3e701c5467843b9ed86de19ffa88eea67c61b4ec1c9a6ff9b984e400932"
+        ],
+        "index": 0,
+        "key": "4444444444444444444444444444444444444444444444444444444444444444",
+        "size": 6
+      },
+      "expect": {
+        "plaintext": null
+      }
+    },
+    {
+      "name": "chunk-open-other-file",
+      "description": "The chunk under another file id (`56`×16): the id is in the nonce and AAD, so it fails.",
+      "spec": "1-model.md#1101-the-file-chunk-cipher",
+      "kind": "file-chunk-open",
+      "input": {
+        "chunk": "01c1241fd6524eb025e75099f40ff896ff3c2a78aff4",
+        "file_id": "56565656565656565656565656565656",
+        "hashes": [
+          "afb0b3e701c5467843b9ed86de19ffa88eea67c61b4ec1c9a6ff9b984e400932"
+        ],
+        "index": 0,
+        "key": "4444444444444444444444444444444444444444444444444444444444444444",
+        "size": 5
+      },
+      "expect": {
+        "plaintext": null
+      }
+    },
+    {
+      "name": "chunk-open-moved",
+      "description": "The chunk sealed as chunk 0 offered as chunk 1 (the last) of a file of 1 MiB + 5 bytes: the index is in the nonce and AAD, so it fails.",
+      "spec": "1-model.md#1101-the-file-chunk-cipher",
+      "kind": "file-chunk-open",
+      "input": {
+        "chunk": "01c1241fd6524eb025e75099f40ff896ff3c2a78aff4",
+        "file_id": "55555555555555555555555555555555",
+        "hashes": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "afb0b3e701c5467843b9ed86de19ffa88eea67c61b4ec1c9a6ff9b984e400932"
+        ],
+        "index": 1,
+        "key": "4444444444444444444444444444444444444444444444444444444444444444",
+        "size": 1048581
+      },
+      "expect": {
+        "plaintext": null
+      }
+    },
+    {
+      "name": "chunk-open-count-mismatch",
+      "description": "A record of 5 bytes naming two chunk hashes: the count doesn't match the size, so nothing opens.",
+      "spec": "1-model.md#1101-the-file-chunk-cipher",
+      "kind": "file-chunk-open",
+      "input": {
+        "chunk": "01c1241fd6524eb025e75099f40ff896ff3c2a78aff4",
+        "file_id": "55555555555555555555555555555555",
+        "hashes": [
+          "afb0b3e701c5467843b9ed86de19ffa88eea67c61b4ec1c9a6ff9b984e400932",
+          "afb0b3e701c5467843b9ed86de19ffa88eea67c61b4ec1c9a6ff9b984e400932"
+        ],
+        "index": 0,
+        "key": "4444444444444444444444444444444444444444444444444444444444444444",
+        "size": 5
+      },
+      "expect": {
+        "plaintext": null
+      }
+    },
+    {
+      "name": "document-title-200-characters",
+      "description": "200 characters is the longest title; 200 `é` are 400 bytes and still fit.",
+      "spec": "1-model.md#111-vaults-and-documents",
+      "kind": "field-write",
+      "input": {
+        "field": "document-title",
+        "value": {
+          "repeat": "é",
+          "times": 200
+        }
+      },
+      "expect": {
+        "stands": true
+      }
+    },
+    {
+      "name": "document-title-201-characters",
+      "description": "A title of 201 characters is ignored on arrival.",
+      "spec": "1-model.md#111-vaults-and-documents",
+      "kind": "field-write",
+      "input": {
+        "field": "document-title",
+        "value": {
+          "repeat": "x",
+          "times": 201
+        }
+      },
+      "expect": {
+        "stands": false
+      }
+    },
+    {
+      "name": "document-title-empty",
+      "description": "An empty title is ignored on arrival.",
+      "spec": "1-model.md#111-vaults-and-documents",
+      "kind": "field-write",
+      "input": {
+        "field": "document-title",
+        "value": ""
+      },
+      "expect": {
+        "stands": false
+      }
+    },
+    {
+      "name": "file-text-32-kib",
+      "description": "A file's text of exactly 32 KiB (32 768 bytes: 16 384 `é`) stands.",
+      "spec": "1-model.md#111-vaults-and-documents",
+      "kind": "field-write",
+      "input": {
+        "field": "file-text",
+        "value": {
+          "repeat": "é",
+          "times": 16384
+        }
+      },
+      "expect": {
+        "stands": true
+      }
+    },
+    {
+      "name": "file-text-past-32-kib",
+      "description": "The limit is in bytes: 16 385 `é` are only 16 385 characters but 32 770 bytes, and are ignored on arrival.",
+      "spec": "1-model.md#111-vaults-and-documents",
+      "kind": "field-write",
+      "input": {
+        "field": "file-text",
+        "value": {
+          "repeat": "é",
+          "times": 16385
+        }
+      },
+      "expect": {
+        "stands": false
+      }
+    },
+    {
+      "name": "document-kind-unknown",
+      "description": "A kind number the reader doesn't know reads as other.",
+      "spec": "1-model.md#111-vaults-and-documents",
+      "kind": "document-kind",
+      "input": {
+        "number": 9
+      },
+      "expect": {
+        "kind": "Other"
+      }
+    },
+    {
+      "name": "all-day-time-23-59",
+      "description": "1 439 (23:59) is the latest time.",
+      "spec": "1-model.md#1122-all-day-reminder-time",
+      "kind": "field-write",
+      "input": {
+        "field": "all-day-reminder-time",
+        "value": 1439
+      },
+      "expect": {
+        "stands": true
+      }
+    },
+    {
+      "name": "all-day-time-1440",
+      "description": "1 440 or more is ignored on arrival: the time before it stays.",
+      "spec": "1-model.md#1122-all-day-reminder-time",
+      "kind": "field-write",
+      "input": {
+        "field": "all-day-reminder-time",
+        "value": 1440
+      },
+      "expect": {
+        "stands": false
+      }
+    },
+    {
+      "name": "all-day-time-unset",
+      "description": "None unsets it.",
+      "spec": "1-model.md#1122-all-day-reminder-time",
+      "kind": "field-write",
+      "input": {
+        "field": "all-day-reminder-time",
+        "value": null
+      },
+      "expect": {
+        "stands": true
+      }
+    },
+    {
+      "name": "profile-60-characters",
+      "description": "A name of 60 characters (`é`, 2 bytes each), a drawn avatar and a color.",
+      "spec": "1-model.md#1121-profile",
+      "kind": "field-write",
+      "input": {
+        "field": "my-profile",
+        "value": {
+          "avatar": "leaf",
+          "color": "green",
+          "name": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+        }
+      },
+      "expect": {
+        "stands": true
+      }
+    },
+    {
+      "name": "profile-61-characters",
+      "description": "A name of 61 characters: the profile is ignored.",
+      "spec": "1-model.md#1121-profile",
+      "kind": "field-write",
+      "input": {
+        "field": "my-profile",
+        "value": {
+          "avatar": null,
+          "color": "green",
+          "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "expect": {
+        "stands": false
+      }
+    },
+    {
+      "name": "profile-empty-name-no-avatar",
+      "description": "The name may be empty and the avatar none.",
+      "spec": "1-model.md#1121-profile",
+      "kind": "field-write",
+      "input": {
+        "field": "my-profile",
+        "value": {
+          "avatar": null,
+          "color": "green",
+          "name": ""
+        }
+      },
+      "expect": {
+        "stands": true
+      }
+    },
+    {
+      "name": "profile-unknown-avatar-kept",
+      "description": "A well-formed avatar id the reader doesn't draw is kept (and shown as the initial).",
+      "spec": "1-model.md#1121-profile",
+      "kind": "field-write",
+      "input": {
+        "field": "my-profile",
+        "value": {
+          "avatar": "dragon",
+          "color": "green",
+          "name": "Ana"
+        }
+      },
+      "expect": {
+        "stands": true
+      }
+    },
+    {
+      "name": "profile-avatar-upper-case",
+      "description": "Ids are lower case: `Leaf` makes the profile invalid.",
+      "spec": "1-model.md#1121-profile",
+      "kind": "field-write",
+      "input": {
+        "field": "my-profile",
+        "value": {
+          "avatar": "Leaf",
+          "color": "green",
+          "name": "Ana"
+        }
+      },
+      "expect": {
+        "stands": false
+      }
+    },
+    {
+      "name": "profile-empty-color",
+      "description": "The color is an id, so it can't be empty.",
+      "spec": "1-model.md#1121-profile",
+      "kind": "field-write",
+      "input": {
+        "field": "my-profile",
+        "value": {
+          "avatar": null,
+          "color": "",
+          "name": "Ana"
+        }
+      },
+      "expect": {
+        "stands": false
+      }
+    },
+    {
+      "name": "view-name-plain",
+      "description": "A trimmed name of 1–50 characters.",
+      "spec": "1-model.md#1126-saved-views",
+      "kind": "field-write",
+      "input": {
+        "field": "saved-view-name",
+        "value": "Work"
+      },
+      "expect": {
+        "stands": true
+      }
+    },
+    {
+      "name": "view-name-50-characters",
+      "description": "50 characters is the longest name.",
+      "spec": "1-model.md#1126-saved-views",
+      "kind": "field-write",
+      "input": {
+        "field": "saved-view-name",
+        "value": {
+          "repeat": "é",
+          "times": 50
+        }
+      },
+      "expect": {
+        "stands": true
+      }
+    },
+    {
+      "name": "view-name-51-characters",
+      "description": "A name of 51 characters: the view is ignored.",
+      "spec": "1-model.md#1126-saved-views",
+      "kind": "field-write",
+      "input": {
+        "field": "saved-view-name",
+        "value": {
+          "repeat": "x",
+          "times": 51
+        }
+      },
+      "expect": {
+        "stands": false
+      }
+    },
+    {
+      "name": "view-name-untrimmed",
+      "description": "A name with white space at an end: ignored.",
+      "spec": "1-model.md#1126-saved-views",
+      "kind": "field-write",
+      "input": {
+        "field": "saved-view-name",
+        "value": " Work"
+      },
+      "expect": {
+        "stands": false
+      }
+    },
+    {
+      "name": "person-keys-match",
+      "description": "Person 2's keys under person 2's user id: remembered, with the profile.",
+      "spec": "1-model.md#1123-people-i-know",
+      "kind": "field-write",
+      "input": {
+        "field": "person",
+        "value": {
+          "agree": "997626500b98b2047067cd10f55ba847f36cc93339210b10903d80b70189675f",
+          "profile": {
+            "avatar": "wave",
+            "color": "blue",
+            "name": "Bob"
+          },
+          "sign": "ac265a43f012476439ea270ea8e987dda1590120bdb04c91ccaaa4d5651ca852",
+          "user": "bbc7c0c0fd87cf26bee1a8da783e68996bfeda061b5b0cb5ed406db0249cf29a"
+        }
+      },
+      "expect": {
+        "profile": {
+          "avatar": "wave",
+          "color": "blue",
+          "name": "Bob"
+        },
+        "stands": true
+      }
+    },
+    {
+      "name": "person-keys-dont-match",
+      "description": "Person 2's keys under person 3's user id: the keys don't derive the user, so the write is ignored.",
+      "spec": "1-model.md#1123-people-i-know",
+      "kind": "field-write",
+      "input": {
+        "field": "person",
+        "value": {
+          "agree": "997626500b98b2047067cd10f55ba847f36cc93339210b10903d80b70189675f",
+          "profile": null,
+          "sign": "ac265a43f012476439ea270ea8e987dda1590120bdb04c91ccaaa4d5651ca852",
+          "user": "933a5985fc0ad0efad4685109602dc2d4f8fb418fdbbc88177e3dadae024b139"
+        }
+      },
+      "expect": {
+        "stands": false
+      }
+    },
+    {
+      "name": "person-invalid-profile",
+      "description": "Matching keys with an invalid profile: the person is remembered, the profile reads as none.",
+      "spec": "1-model.md#1123-people-i-know",
+      "kind": "field-write",
+      "input": {
+        "field": "person",
+        "value": {
+          "agree": "997626500b98b2047067cd10f55ba847f36cc93339210b10903d80b70189675f",
+          "profile": {
+            "avatar": null,
+            "color": "blue",
+            "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          },
+          "sign": "ac265a43f012476439ea270ea8e987dda1590120bdb04c91ccaaa4d5651ca852",
+          "user": "bbc7c0c0fd87cf26bee1a8da783e68996bfeda061b5b0cb5ed406db0249cf29a"
+        }
+      },
+      "expect": {
+        "profile": null,
+        "stands": true
+      }
+    },
+    {
+      "name": "inbox-of-person-1",
+      "description": "Person 1's Inbox: its list id and epoch-0 key, derived from the identity seed alone, so every device of theirs makes the same list.",
+      "spec": "1-model.md#113-the-inbox-quick-list",
+      "kind": "inbox",
+      "input": {
+        "identity_seed": "0101010101010101010101010101010101010101010101010101010101010101"
+      },
+      "expect": {
+        "key": "693973d7b5fea29825f8cfe3d5f3aea9559ddfebb8b2f35fb133e38648daf8b3",
+        "list_id": "2fc0b4f3e87a40108d194389e4fd35d2"
+      }
+    }
+  ]
+}

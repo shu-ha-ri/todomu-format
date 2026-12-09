@@ -1,0 +1,33 @@
+[package]
+name = "todomu-wasm"
+description = "The reference library for JavaScript: the core built for WebAssembly with wasm-bindgen, packaged as @todomu/core (and used by the web app)."
+# The library's own version, following semver (issue #120).
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+keywords = ["todo", "wasm", "e2ee", "sync"]
+categories = ["wasm", "api-bindings"]
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+todomu-client = { workspace = true, features = ["ts"] }
+wasm-bindgen.workspace = true
+js-sys.workspace = true
+serde-wasm-bindgen.workspace = true
+serde.workspace = true
+getrandom.workspace = true
+
+# Not the workspace lints, which forbid `unsafe` outright: the generated
+# glue (`extern "C"` / JS imports) needs it and allows it locally. `deny`
+# still rejects any `unsafe` we write by hand.
+[lints.rust]
+unsafe_code = "deny"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }

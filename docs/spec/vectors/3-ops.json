@@ -1,0 +1,2154 @@
+{
+  "format": 1,
+  "section": "3-ops.md",
+  "title": "Ops",
+  "vectors": [
+    {
+      "name": "create-list",
+      "description": "Kind 0 with the list's first fields and its first member: no id, no parent. With no head, `0x01` ends in `more` = `00`.",
+      "spec": "3-ops.md#list-fields-listfield-kinds-0-and-1",
+      "kind": "op-encode",
+      "input": {
+        "op": {
+          "fields": [
+            {
+              "field": "Name",
+              "key": 0,
+              "value": "\"Groceries\""
+            },
+            {
+              "field": "SortKey",
+              "key": 1,
+              "value": "\"V\""
+            },
+            {
+              "field": "Archived",
+              "key": 2,
+              "value": "false"
+            },
+            {
+              "field": "Personal",
+              "key": 6,
+              "value": "false"
+            },
+            {
+              "field": "Icon",
+              "key": 11,
+              "value": "\"list-task\""
+            },
+            {
+              "field": "Color",
+              "key": 12,
+              "value": "\"blue\""
+            },
+            {
+              "field": "Member",
+              "id": "h'a2bc0d50a94a7847fbae466ccc76f27f96fbacdb908b55634e2bf40fcff9026c'",
+              "key": 4,
+              "value": "[h'a2bc0d50a94a7847fbae466ccc76f27f96fbacdb908b55634e2bf40fcff9026c', [h'1ac79866d665f7b93bbddd0f9ad1a004ff9f409ab0287a8b42b8d5a0cdd2d14c', h'478b3ec149c4761e1173803c0438d3f36fcf6765b02319e6366298e995231325'], 0, \"Ann\"]"
+            },
+            {
+              "field": "ShareLink",
+              "id": "h'05050505050545058505050505050505'",
+              "key": 5,
+              "value": "[h'05050505050545058505050505050505', h'a2bc0d50a94a7847fbae466ccc76f27f96fbacdb908b55634e2bf40fcff9026c', \"Trip\", false, h'0606060606060606060606060606060606060606060606060606060606060606', h'0707070707070707070707070707070707070707070707070707070707070707']"
+            }
+          ],
+          "head": null,
+          "hlc": {
+            "counter": 1,
+            "device": "02020202020242028202020202020202",
+            "wall_ms": 1000
+          },
+          "kind": 0,
+          "name": "CreateList"
+        }
+      },
+      "expect": {
+        "0x01": "01e8070110020202020202420282020202020202020008000947726f636572696573010156020006000b096c6973742d7461736b0c0104626c756504a2bc0d50a94a7847fbae466ccc76f27f96fbacdb908b55634e2bf40fcff9026c01a2bc0d50a94a7847fbae466ccc76f27f96fbacdb908b55634e2bf40fcff9026c1ac79866d665f7b93bbddd0f9ad1a004ff9f409ab0287a8b42b8d5a0cdd2d14c478b3ec149c4761e1173803c0438d3f36fcf6765b02319e6366298e995231325000103416e6e051005050505050545058505050505050505011005050505050545058505050505050505a2bc0d50a94a7847fbae466ccc76f27f96fbacdb908b55634e2bf40fcff9026c010454726970000606060606060606060606060606060606060606060606060606060606060606070707070707070707070707070707070707070707070707070707070707070700",
+        "0x02": "02a300831903e80150020202020202420282020202020202020100048882006947726f636572696573820161568202f48206f4820b696c6973742d7461736b820c64626c756583045820a2bc0d50a94a7847fbae466ccc76f27f96fbacdb908b55634e2bf40fcff9026c845820a2bc0d50a94a7847fbae466ccc76f27f96fbacdb908b55634e2bf40fcff9026c8258201ac79866d665f7b93bbddd0f9ad1a004ff9f409ab0287a8b42b8d5a0cdd2d14c5820478b3ec149c4761e1173803c0438d3f36fcf6765b02319e6366298e9952313250063416e6e830550050505050505450585050505050505058650050505050505450585050505050505055820a2bc0d50a94a7847fbae466ccc76f27f96fbacdb908b55634e2bf40fcff9026c6454726970f45820060606060606060606060606060606060606060606060606060606060606060658200707070707070707070707070707070707070707070707070707070707070707"
+      }
+    },
+    {
+      "name": "update-list-personal-fields",
+      "description": "Kind 1 with a head, and the personal list's per-id fields. An empty `Layout` is `[]` (`80`), never `h''`; `Color` `None` is `null`; a contact link's secret is the id and its value an array.",
+      "spec": "3-ops.md#value-shapes",
+      "kind": "op-encode",
+      "input": {
+        "op": {
+          "fields": [
+            {
+              "field": "Followed",
+              "id": "h'08080808080848088808080808080808'",
+              "key": 7,
+              "value": "h'bbc7c0c0fd87cf26bee1a8da783e68996bfeda061b5b0cb5ed406db0249cf29a'"
+            },
+            {
+              "field": "Followed",
+              "id": "h'09090909090949098909090909090909'",
+              "key": 7,
+              "value": "null"
+            },
+            {
+              "field": "Layout",
+              "key": 8,
+              "value": "[]"
+            },
+            {
+              "field": "Profile",
+              "id": "h'bbc7c0c0fd87cf26bee1a8da783e68996bfeda061b5b0cb5ed406db0249cf29a'",
+              "key": 9,
+              "value": "null"
+            },
+            {
+              "field": "MyProfile",
+              "key": 10,
+              "value": "[\"Ann\", \"fox\", \"teal\"]"
+            },
+            {
+              "field": "ContactLink",
+              "id": "h'0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c'",
+              "key": 13,
+              "value": "[\"Book club\", \"2026-11-04\", false]"
+            },
+            {
+              "field": "Declined",
+              "id": "h'08080808080848088808080808080808'",
+              "key": 14,
+              "value": "[h'bbc7c0c0fd87cf26bee1a8da783e68996bfeda061b5b0cb5ed406db0249cf29a', 7]"
+            },
+            {
+              "field": "RecoveryPin",
+              "key": 15,
+              "value": "h'010203'"
+            },
+            {
+              "field": "Color",
+              "key": 12,
+              "value": "null"
+            },
+            {
+              "field": "Deleted",
+              "key": 3,
+              "value": "false"
+            }
+          ],
+          "head": {
+            "hash": "abababababababababababababababababababababababababababababababab",
+            "len": 12
+          },
+          "hlc": {
+            "counter": 1,
+            "device": "02020202020242028202020202020202",
+            "wall_ms": 1000
+          },
+          "kind": 1,
+          "name": "UpdateList"
+        }
+      },
+      "expect": {
+        "0x01": "01e807011002020202020242028202020202020202010a07100808080808084808880808080808080801bbc7c0c0fd87cf26bee1a8da783e68996bfeda061b5b0cb5ed406db0249cf29a07100909090909094909890909090909090900080009bbc7c0c0fd87cf26bee1a8da783e68996bfeda061b5b0cb5ed406db0249cf29a000a03416e6e0103666f78047465616c0d0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c09426f6f6b20636c75620a323032362d31312d3034000e1008080808080848088808080808080808bbc7c0c0fd87cf26bee1a8da783e68996bfeda061b5b0cb5ed406db0249cf29a070f030102030c000300010cabababababababababababababababababababababababababababababababab",
+        "0x02": "02a400831903e80150020202020202420282020202020202020101048a830750080808080808480888080808080808085820bbc7c0c0fd87cf26bee1a8da783e68996bfeda061b5b0cb5ed406db0249cf29a83075009090909090949098909090909090909f682088083095820bbc7c0c0fd87cf26bee1a8da783e68996bfeda061b5b0cb5ed406db0249cf29af6820a8363416e6e63666f78647465616c830d500c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c8369426f6f6b20636c75626a323032362d31312d3034f4830e5008080808080848088808080808080808825820bbc7c0c0fd87cf26bee1a8da783e68996bfeda061b5b0cb5ed406db0249cf29a07820f43010203820cf68203f405820c5820abababababababababababababababababababababababababababababababab"
+      }
+    },
+    {
+      "name": "update-list-fields-written-alone-mixed",
+      "description": "Fields a writer puts alone in their own ops, here mixed in one. A writer doesn't write this, but a reader MUST read any mix, in either encoding.",
+      "spec": "3-ops.md#fields-written-alone",
+      "kind": "op-encode",
+      "input": {
+        "op": {
+          "fields": [
+            {
+              "field": "KemKey",
+              "key": 16,
+              "value": "h'0d0d0d0d'"
+            },
+            {
+              "field": "DeviceWraps",
+              "id": "h'02020202020242028202020202020202'",
+              "key": 17,
+              "value": "2"
+            },
+            {
+              "field": "AllDayReminderTime",
+              "key": 18,
+              "value": "480"
+            },
+            {
+              "field": "Person",
+              "id": "h'bbc7c0c0fd87cf26bee1a8da783e68996bfeda061b5b0cb5ed406db0249cf29a'",
+              "key": 19,
+              "value": "[[h'ac265a43f012476439ea270ea8e987dda1590120bdb04c91ccaaa4d5651ca852', h'997626500b98b2047067cd10f55ba847f36cc93339210b10903d80b70189675f'], [\"Ann\", \"fox\", \"teal\"]]"
+            },
+            {
+              "field": "Forgotten",
+              "id": "h'bbc7c0c0fd87cf26bee1a8da783e68996bfeda061b5b0cb5ed406db0249cf29a'",
+              "key": 20,
+              "value": "false"
+            },
+            {
+              "field": "OpsVersion",
+              "id": "h'a2bc0d50a94a7847fbae466ccc76f27f96fbacdb908b55634e2bf40fcff9026c'",
+              "key": 23,
+              "value": "2"
+            },
+            {
+              "field": "DeviceOps",
+              "id": "h'02020202020242028202020202020202'",
+              "key": 24,
+              "value": "2"
+            },
+            {
+              "field": "HelperPart",
+              "key": 27,
+              "value": "h'0e0e0e0e'"
+            },
+            {
+              "field": "HelpSent",
+              "id": "h'a2bc0d50a94a7847fbae466ccc76f27f96fbacdb908b55634e2bf40fcff9026c'",
+              "key": 28,
+              "value": "1793782800000"
+            },
+            {
+              "field": "TodayPlace",
+              "id": "h'03030303030343038303030303030303'",
+              "key": 21,
+              "value": "\"V\""
+            },
+            {
+              "field": "TodayPlace",
+              "id": "h'04040404040444048404040404040404'",
+              "key": 21,
+              "value": "null"
+            }
+          ],
+          "head": null,
+          "hlc": {
+            "counter": 1,
+            "device": "02020202020242028202020202020202",
+            "wall_ms": 1000
+          },
+          "kind": 1,
+          "name": "UpdateList"
+        }
+      },
+      "expect": {
+        "0x01": "01e807011002020202020242028202020202020202010b10040d0d0d0d111002020202020242028202020202020202021201e00313bbc7c0c0fd87cf26bee1a8da783e68996bfeda061b5b0cb5ed406db0249cf29aac265a43f012476439ea270ea8e987dda1590120bdb04c91ccaaa4d5651ca852997626500b98b2047067cd10f55ba847f36cc93339210b10903d80b70189675f0103416e6e0103666f78047465616c14bbc7c0c0fd87cf26bee1a8da783e68996bfeda061b5b0cb5ed406db0249cf29a0017a2bc0d50a94a7847fbae466ccc76f27f96fbacdb908b55634e2bf40fcff9026c02181002020202020242028202020202020202021b040e0e0e0e1ca2bc0d50a94a7847fbae466ccc76f27f96fbacdb908b55634e2bf40fcff9026c80bda5ae9a341510030303030303430383030303030303030101561510040404040404440484040404040404040000",
+        "0x02": "02a300831903e80150020202020202420282020202020202020101048b8210440d0d0d0d831150020202020202420282020202020202020282121901e083135820bbc7c0c0fd87cf26bee1a8da783e68996bfeda061b5b0cb5ed406db0249cf29a82825820ac265a43f012476439ea270ea8e987dda1590120bdb04c91ccaaa4d5651ca8525820997626500b98b2047067cd10f55ba847f36cc93339210b10903d80b70189675f8363416e6e63666f78647465616c83145820bbc7c0c0fd87cf26bee1a8da783e68996bfeda061b5b0cb5ed406db0249cf29af483175820a2bc0d50a94a7847fbae466ccc76f27f96fbacdb908b55634e2bf40fcff9026c0283181850020202020202420282020202020202020282181b440e0e0e0e83181c5820a2bc0d50a94a7847fbae466ccc76f27f96fbacdb908b55634e2bf40fcff9026c1b000001a1a5c95e8083155003030303030343038303030303030303615683155004040404040444048404040404040404f6"
+      }
+    },
+    {
+      "name": "create-task-with-parent",
+      "description": "Kind 2 with a parent (key 3) and a head: `0x01` has the head after the op (`more` = `01 ‖ varint(len) ‖ hash`). Dates, a zoned time, a weekly series, reminders, an assignee.",
+      "spec": "3-ops.md#task-fields-taskfield-kinds-2-and-3",
+      "kind": "op-encode",
+      "input": {
+        "op": {
+          "fields": [
+            {
+              "field": "Title",
+              "key": 0,
+              "value": "\"Call the dentist\""
+            },
+            {
+              "field": "Notes",
+              "key": 1,
+              "value": "\"Zahnärztin, 2nd floor\""
+            },
+            {
+              "field": "SortKey",
+              "key": 2,
+              "value": "\"V\""
+            },
+            {
+              "field": "State",
+              "key": 3,
+              "value": "0"
+            },
+            {
+              "field": "PlannedFor",
+              "key": 4,
+              "value": "[0, \"2026-11-28\"]"
+            },
+            {
+              "field": "Deadline",
+              "key": 5,
+              "value": "[2, \"2026-12-01T15:00:00\", \"Europe/Berlin\"]"
+            },
+            {
+              "field": "Recurrence",
+              "key": 6,
+              "value": "[[1, 2, [\"Mon\", \"Thu\"]], \"2026-11-02\", 0, 0, [1, 10]]"
+            },
+            {
+              "field": "Occurrence",
+              "key": 7,
+              "value": "\"2026-11-05\""
+            },
+            {
+              "field": "Reminders",
+              "key": 8,
+              "value": "[[0, 0], [1, [1, 30]]]"
+            },
+            {
+              "field": "Assignee",
+              "key": 9,
+              "value": "[0, h'a2bc0d50a94a7847fbae466ccc76f27f96fbacdb908b55634e2bf40fcff9026c']"
+            },
+            {
+              "field": "Deleted",
+              "key": 10,
+              "value": "false"
+            }
+          ],
+          "head": {
+            "hash": "3333333333333333333333333333333333333333333333333333333333333333",
+            "len": 3
+          },
+          "hlc": {
+            "counter": 1,
+            "device": "02020202020242028202020202020202",
+            "wall_ms": 1000
+          },
+          "id": "h'03030303030343038303030303030303'",
+          "kind": 2,
+          "name": "CreateTask",
+          "parent": "04040404040444048404040404040404"
+        }
+      },
+      "expect": {
+        "0x01": "01e8070110020202020202420282020202020202020210030303030303430383030303030303030110040404040404440484040404040404040b001043616c6c207468652064656e746973740101165a61686ec3a4727a74696e2c20326e6420666c6f6f7202015603000401000a323032362d31312d323805010213323032362d31322d30315431353a30303a30300d4575726f70652f4265726c696e0601010202034d6f6e035468750a323032362d31312d3032000001010a07010a323032362d31312d30350802000001011e090100a2bc0d50a94a7847fbae466ccc76f27f96fbacdb908b55634e2bf40fcff9026c0a0001033333333333333333333333333333333333333333333333333333333333333333",
+        "0x02": "02a600831903e80150020202020202420282020202020202020102025003030303030343038303030303030303035004040404040444048404040404040404048b82007043616c6c207468652064656e746973748201765a61686ec3a4727a74696e2c20326e6420666c6f6f7282026156820300820482006a323032362d31312d32388205830273323032362d31322d30315431353a30303a30306d4575726f70652f4265726c696e82068583010282634d6f6e635468756a323032362d31312d3032000082010a82076a323032362d31312d303582088282000082018201181e820982005820a2bc0d50a94a7847fbae466ccc76f27f96fbacdb908b55634e2bf40fcff9026c820af405820358203333333333333333333333333333333333333333333333333333333333333333"
+      }
+    },
+    {
+      "name": "create-task-without-parent",
+      "description": "Kind 2 with no parent: no key 3 in `0x02`, `None` (`00`) in `0x01`.",
+      "spec": "3-ops.md#the-op-map",
+      "kind": "op-encode",
+      "input": {
+        "op": {
+          "fields": [
+            {
+              "field": "Title",
+              "key": 0,
+              "value": "\"Milk\""
+            }
+          ],
+          "head": null,
+          "hlc": {
+            "counter": 1,
+            "device": "02020202020242028202020202020202",
+            "wall_ms": 1000
+          },
+          "id": "h'03030303030343038303030303030303'",
+          "kind": 2,
+          "name": "CreateTask"
+        }
+      },
+      "expect": {
+        "0x01": "01e807011002020202020242028202020202020202021003030303030343038303030303030303000100044d696c6b00",
+        "0x02": "02a400831903e8015002020202020242028202020202020202010202500303030303034303830303030303030304818200644d696c6b"
+      }
+    },
+    {
+      "name": "update-task-parent-with-sort-key",
+      "description": "`Parent` (11) with nothing but a `SortKey`, as `0x01` needs it.",
+      "spec": "3-ops.md#fields-written-alone",
+      "kind": "op-encode",
+      "input": {
+        "op": {
+          "fields": [
+            {
+              "field": "Parent",
+              "key": 11,
+              "value": "h'04040404040444048404040404040404'"
+            },
+            {
+              "field": "SortKey",
+              "key": 2,
+              "value": "\"Vk\""
+            }
+          ],
+          "head": {
+            "hash": "9999999999999999999999999999999999999999999999999999999999999999",
+            "len": 9
+          },
+          "hlc": {
+            "counter": 1,
+            "device": "02020202020242028202020202020202",
+            "wall_ms": 1000
+          },
+          "id": "h'03030303030343038303030303030303'",
+          "kind": 3,
+          "name": "UpdateTask"
+        }
+      },
+      "expect": {
+        "0x01": "01e807011002020202020242028202020202020202031003030303030343038303030303030303020b0110040404040404440484040404040404040202566b01099999999999999999999999999999999999999999999999999999999999999999",
+        "0x02": "02a500831903e801500202020202024202820202020202020201030250030303030303430383030303030303030482820b5004040404040444048404040404040404820262566b05820958209999999999999999999999999999999999999999999999999999999999999999"
+      }
+    },
+    {
+      "name": "update-task-let-go-monthly",
+      "description": "Choices that hold something: `LetGo` with its HLC, a floating time with a fraction of a second, a monthly series on the last Friday with an end date, a guest assignee; `None` as `null`.",
+      "spec": "3-ops.md#value-shapes",
+      "kind": "op-encode",
+      "input": {
+        "op": {
+          "fields": [
+            {
+              "field": "State",
+              "key": 3,
+              "value": "[2, [900, 0, h'02020202020242028202020202020202']]"
+            },
+            {
+              "field": "PlannedFor",
+              "key": 4,
+              "value": "[1, \"2026-11-28T08:00:00.500\"]"
+            },
+            {
+              "field": "Deadline",
+              "key": 5,
+              "value": "null"
+            },
+            {
+              "field": "Recurrence",
+              "key": 6,
+              "value": "[[2, 1, [2, -1, \"Fri\"]], \"2026-01-01\", 1, 0, [0, \"2027-12-31\"]]"
+            },
+            {
+              "field": "Notes",
+              "key": 1,
+              "value": "null"
+            },
+            {
+              "field": "Assignee",
+              "key": 9,
+              "value": "[1, h'05050505050545058505050505050505']"
+            },
+            {
+              "field": "DeletedWith",
+              "key": 12,
+              "value": "[h'05050505050545058505050505050505', h'06060606060646068606060606060606']"
+            }
+          ],
+          "head": null,
+          "hlc": {
+            "counter": 1,
+            "device": "02020202020242028202020202020202",
+            "wall_ms": 1000
+          },
+          "id": "h'03030303030343038303030303030303'",
+          "kind": 3,
+          "name": "UpdateTask"
+        }
+      },
+      "expect": {
+        "0x01": "01e807011002020202020242028202020202020202031003030303030343038303030303030303070302840700100202020202024202820202020202020204010117323032362d31312d32385430383a30303a30302e35303005000601020102ff034672690a323032362d30312d3031010001000a323032372d31322d3331010009010110050505050505450585050505050505050c021005050505050545058505050505050505100606060606064606860606060606060600",
+        "0x02": "02a400831903e80150020202020202420282020202020202020103025003030303030343038303030303030303048782038202831903840050020202020202420282020202020202028204820177323032362d31312d32385430383a30303a30302e3530308205f6820685830201830220634672696a323032362d30312d3031010082006a323032372d31322d33318201f6820982015005050505050545058505050505050505820c8250050505050505450585050505050505055006060606060646068606060606060606"
+      }
+    },
+    {
+      "name": "update-task-attachment",
+      "description": "An `Attachment` (13), alone: its id, then `[name, media_type, size, file_id, key, chunks, thumbnail, places]`. An empty thumbnail is `[]`; `file_id` is a plain 16-byte array in `0x01`, not a UUID.",
+      "spec": "3-ops.md#value-shapes",
+      "kind": "op-encode",
+      "input": {
+        "op": {
+          "fields": [
+            {
+              "field": "Attachment",
+              "id": "h'0a0a0a0a0a0a4a0a8a0a0a0a0a0a0a0a'",
+              "key": 13,
+              "value": "[\"scan.pdf\", \"application/pdf\", 70000, h'0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f', h'1010101010101010101010101010101010101010101010101010101010101010', [h'1111111111111111111111111111111111111111111111111111111111111111'], [], [1, [2, \"https://example.com/f\"]]]"
+            }
+          ],
+          "head": null,
+          "hlc": {
+            "counter": 1,
+            "device": "02020202020242028202020202020202",
+            "wall_ms": 1000
+          },
+          "id": "h'03030303030343038303030303030303'",
+          "kind": 3,
+          "name": "UpdateTask"
+        }
+      },
+      "expect": {
+        "0x01": "01e807011002020202020242028202020202020202031003030303030343038303030303030303010d100a0a0a0a0a0a4a0a8a0a0a0a0a0a0a0a01087363616e2e7064660f6170706c69636174696f6e2f706466f0a2040f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f101010101010101010101010101010101010101010101010101010101010101001111111111111111111111111111111111111111111111111111111111111111101000201021568747470733a2f2f6578616d706c652e636f6d2f6600",
+        "0x02": "02a400831903e801500202020202024202820202020202020201030250030303030303430383030303030303030481830d500a0a0a0a0a0a4a0a8a0a0a0a0a0a0a0a88687363616e2e7064666f6170706c69636174696f6e2f7064661a00011170500f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f58201010101010101010101010101010101010101010101010101010101010101010815820111111111111111111111111111111111111111111111111111111111111111180820182027568747470733a2f2f6578616d706c652e636f6d2f66"
+      }
+    },
+    {
+      "name": "update-task-comment",
+      "description": "A `Comment` (16), alone: its id, then `[author, text]` with the author a member.",
+      "spec": "3-ops.md#task-fields-taskfield-kinds-2-and-3",
+      "kind": "op-encode",
+      "input": {
+        "op": {
+          "fields": [
+            {
+              "field": "Comment",
+              "id": "h'0b0b0b0b0b0b4b0b8b0b0b0b0b0b0b0b'",
+              "key": 16,
+              "value": "[[0, h'a2bc0d50a94a7847fbae466ccc76f27f96fbacdb908b55634e2bf40fcff9026c'], \"On it\"]"
+            }
+          ],
+          "head": null,
+          "hlc": {
+            "counter": 1,
+            "device": "02020202020242028202020202020202",
+            "wall_ms": 1000
+          },
+          "id": "h'03030303030343038303030303030303'",
+          "kind": 3,
+          "name": "UpdateTask"
+        }
+      },
+      "expect": {
+        "0x01": "01e8070110020202020202420282020202020202020310030303030303430383030303030303030110100b0b0b0b0b0b4b0b8b0b0b0b0b0b0b0b0100a2bc0d50a94a7847fbae466ccc76f27f96fbacdb908b55634e2bf40fcff9026c054f6e20697400",
+        "0x02": "02a400831903e8015002020202020242028202020202020202010302500303030303034303830303030303030304818310500b0b0b0b0b0b4b0b8b0b0b0b0b0b0b0b8282005820a2bc0d50a94a7847fbae466ccc76f27f96fbacdb908b55634e2bf40fcff9026c654f6e206974"
+      }
+    },
+    {
+      "name": "update-task-tags",
+      "description": "Two `Tag` (14) writes in an op of tags alone: per-id entries whose id is text.",
+      "spec": "3-ops.md#entries",
+      "kind": "op-encode",
+      "input": {
+        "op": {
+          "fields": [
+            {
+              "field": "Tag",
+              "id": "\"errand\"",
+              "key": 14,
+              "value": "true"
+            },
+            {
+              "field": "Tag",
+              "id": "\"home\"",
+              "key": 14,
+              "value": "false"
+            }
+          ],
+          "head": null,
+          "hlc": {
+            "counter": 1,
+            "device": "02020202020242028202020202020202",
+            "wall_ms": 1000
+          },
+          "id": "h'03030303030343038303030303030303'",
+          "kind": 3,
+          "name": "UpdateTask"
+        }
+      },
+      "expect": {
+        "0x01": "01e807011002020202020242028202020202020202031003030303030343038303030303030303020e06657272616e64010e04686f6d650000",
+        "0x02": "02a400831903e801500202020202024202820202020202020201030250030303030303430383030303030303030482830e66657272616e64f5830e64686f6d65f4"
+      }
+    },
+    {
+      "name": "update-task-extension",
+      "description": "Extension fields (17) on a task: one set to `3`, one deleted with `null`. `0x01` can't carry them.",
+      "spec": "3-ops.md#extension-fields",
+      "kind": "op-encode",
+      "input": {
+        "op": {
+          "fields": [
+            {
+              "field": "Title",
+              "key": 0,
+              "value": "\"Run\""
+            },
+            {
+              "field": "Extension",
+              "id": "\"example.app/energy\"",
+              "key": 17,
+              "value": "3"
+            },
+            {
+              "field": "Extension",
+              "id": "\"example.app/mood\"",
+              "key": 17,
+              "value": "null"
+            }
+          ],
+          "head": null,
+          "hlc": {
+            "counter": 1,
+            "device": "02020202020242028202020202020202",
+            "wall_ms": 1000
+          },
+          "id": "h'03030303030343038303030303030303'",
+          "kind": 3,
+          "name": "UpdateTask"
+        }
+      },
+      "expect": {
+        "0x01": null,
+        "0x02": "02a400831903e80150020202020202420282020202020202020103025003030303030343038303030303030303048382006352756e8311726578616d706c652e6170702f656e65726779038311706578616d706c652e6170702f6d6f6f64f6"
+      }
+    },
+    {
+      "name": "create-document",
+      "description": "Kind 4 with every kind of document field, an extension too. `0x02` only.",
+      "spec": "3-ops.md#document-fields-documentfield-kinds-4-and-5-0x02-only",
+      "kind": "op-encode",
+      "input": {
+        "op": {
+          "fields": [
+            {
+              "field": "Title",
+              "key": 0,
+              "value": "\"Lease\""
+            },
+            {
+              "field": "Kind",
+              "key": 1,
+              "value": "2"
+            },
+            {
+              "field": "Notes",
+              "key": 2,
+              "value": "\"Flat\""
+            },
+            {
+              "field": "SortKey",
+              "key": 3,
+              "value": "\"V\""
+            },
+            {
+              "field": "Date",
+              "id": "0",
+              "key": 4,
+              "value": "\"2026-10-01\""
+            },
+            {
+              "field": "File",
+              "id": "h'0a0a0a0a0a0a4a0a8a0a0a0a0a0a0a0a'",
+              "key": 5,
+              "value": "[\"scan.pdf\", \"application/pdf\", 70000, h'0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f', h'1010101010101010101010101010101010101010101010101010101010101010', [h'1111111111111111111111111111111111111111111111111111111111111111'], [], [1, [2, \"https://example.com/f\"]]]"
+            },
+            {
+              "field": "Tag",
+              "id": "\"home\"",
+              "key": 6,
+              "value": "true"
+            },
+            {
+              "field": "Link",
+              "id": "h'03030303030343038303030303030303'",
+              "key": 7,
+              "value": "true"
+            },
+            {
+              "field": "Deleted",
+              "key": 8,
+              "value": "false"
+            },
+            {
+              "field": "Extension",
+              "id": "\"example.app/energy\"",
+              "key": 9,
+              "value": "\"low\""
+            },
+            {
+              "field": "FileText",
+              "id": "h'0a0a0a0a0a0a4a0a8a0a0a0a0a0a0a0a'",
+              "key": 10,
+              "value": "\"Rent 900\""
+            }
+          ],
+          "head": null,
+          "hlc": {
+            "counter": 1,
+            "device": "02020202020242028202020202020202",
+            "wall_ms": 1000
+          },
+          "id": "h'0d0d0d0d0d0d4d0d8d0d0d0d0d0d0d0d'",
+          "kind": 4,
+          "name": "CreateDocument"
+        }
+      },
+      "expect": {
+        "0x01": null,
+        "0x02": "02a400831903e8015002020202020242028202020202020202010402500d0d0d0d0d0d4d0d8d0d0d0d0d0d0d0d048b8200654c65617365820102820264466c6174820361568304006a323032362d31302d30318305500a0a0a0a0a0a4a0a8a0a0a0a0a0a0a0a88687363616e2e7064666f6170706c69636174696f6e2f7064661a00011170500f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f58201010101010101010101010101010101010101010101010101010101010101010815820111111111111111111111111111111111111111111111111111111111111111180820182027568747470733a2f2f6578616d706c652e636f6d2f66830664686f6d65f583075003030303030343038303030303030303f58208f48309726578616d706c652e6170702f656e65726779636c6f77830a500a0a0a0a0a0a4a0a8a0a0a0a0a0a0a0a6852656e7420393030"
+      }
+    },
+    {
+      "name": "update-document",
+      "description": "Kind 5 with a head: a file removed, a date cleared, an extension deleted, each `null`.",
+      "spec": "3-ops.md#document-fields-documentfield-kinds-4-and-5-0x02-only",
+      "kind": "op-encode",
+      "input": {
+        "op": {
+          "fields": [
+            {
+              "field": "File",
+              "id": "h'0a0a0a0a0a0a4a0a8a0a0a0a0a0a0a0a'",
+              "key": 5,
+              "value": "null"
+            },
+            {
+              "field": "Date",
+              "id": "1",
+              "key": 4,
+              "value": "null"
+            },
+            {
+              "field": "Extension",
+              "id": "\"example.app/energy\"",
+              "key": 9,
+              "value": "null"
+            }
+          ],
+          "head": {
+            "hash": "4444444444444444444444444444444444444444444444444444444444444444",
+            "len": 4
+          },
+          "hlc": {
+            "counter": 1,
+            "device": "02020202020242028202020202020202",
+            "wall_ms": 1000
+          },
+          "id": "h'0d0d0d0d0d0d4d0d8d0d0d0d0d0d0d0d'",
+          "kind": 5,
+          "name": "UpdateDocument"
+        }
+      },
+      "expect": {
+        "0x01": null,
+        "0x02": "02a500831903e8015002020202020242028202020202020202010502500d0d0d0d0d0d4d0d8d0d0d0d0d0d0d0d04838305500a0a0a0a0a0a4a0a8a0a0a0a0a0a0a0af6830401f68309726578616d706c652e6170702f656e65726779f605820458204444444444444444444444444444444444444444444444444444444444444444"
+      }
+    },
+    {
+      "name": "create-list-of-a-kind",
+      "description": "A vault's create op: `Kind` (25) and my `OpsVersion` 2. `Kind` makes it `0x02` only.",
+      "spec": "3-ops.md#list-fields-listfield-kinds-0-and-1",
+      "kind": "op-encode",
+      "input": {
+        "op": {
+          "fields": [
+            {
+              "field": "Name",
+              "key": 0,
+              "value": "\"Papers\""
+            },
+            {
+              "field": "Kind",
+              "key": 25,
+              "value": "1"
+            },
+            {
+              "field": "OpsVersion",
+              "id": "h'a2bc0d50a94a7847fbae466ccc76f27f96fbacdb908b55634e2bf40fcff9026c'",
+              "key": 23,
+              "value": "2"
+            }
+          ],
+          "head": null,
+          "hlc": {
+            "counter": 1,
+            "device": "02020202020242028202020202020202",
+            "wall_ms": 1000
+          },
+          "kind": 0,
+          "name": "CreateList"
+        }
+      },
+      "expect": {
+        "0x01": null,
+        "0x02": "02a300831903e8015002020202020242028202020202020202010004838200665061706572738218190183175820a2bc0d50a94a7847fbae466ccc76f27f96fbacdb908b55634e2bf40fcff9026c02"
+      }
+    },
+    {
+      "name": "update-list-saved-view-and-extension",
+      "description": "A saved view (26): its 10 items, its extensions a map; another deleted with `null`; a list extension field (22). `0x02` only.",
+      "spec": "3-ops.md#value-shapes",
+      "kind": "op-encode",
+      "input": {
+        "op": {
+          "fields": [
+            {
+              "field": "View",
+              "id": "h'1a1a1a1a1a1a4a1a9a1a1a1a1a1a1a1a'",
+              "key": 26,
+              "value": "[\"Errands\", \"V\", [h'01010101010141018101010101010101'], [\"errand\"], 1, true, 0, 2, 0, {\"example.app/zoom\": 2}]"
+            },
+            {
+              "field": "View",
+              "id": "h'1b1b1b1b1b1b4b1b9b1b1b1b1b1b1b1b'",
+              "key": 26,
+              "value": "null"
+            },
+            {
+              "field": "Extension",
+              "id": "\"example.app/theme\"",
+              "key": 22,
+              "value": "\"dark\""
+            }
+          ],
+          "head": null,
+          "hlc": {
+            "counter": 1,
+            "device": "02020202020242028202020202020202",
+            "wall_ms": 1000
+          },
+          "kind": 1,
+          "name": "UpdateList"
+        }
+      },
+      "expect": {
+        "0x01": null,
+        "0x02": "02a300831903e80150020202020202420282020202020202020101048383181a501a1a1a1a1a1a4a1a9a1a1a1a1a1a1a1a8a67457272616e647361568150010101010101410181010101010101018166657272616e6401f5000200a1706578616d706c652e6170702f7a6f6f6d0283181a501b1b1b1b1b1b4b1b9b1b1b1b1b1b1b1bf68316716578616d706c652e6170702f7468656d65646461726b"
+      }
+    },
+    {
+      "name": "spec-update-with-head",
+      "description": "The worked example: \"Milk\" and a flag at HLC 1000.1, head length 5, hash `09` × 32. Written back byte for byte.",
+      "spec": "3-ops.md#an-update-in-0x02-with-a-head",
+      "kind": "op-decode",
+      "input": {
+        "bytes": "02a500831903e8015002020202020242028202020202020202010302500303030303034303830303030303030304828200644d696c6b820ff505820558200909090909090909090909090909090909090909090909090909090909090909"
+      },
+      "expect": {
+        "op": {
+          "fields": [
+            {
+              "field": "Title",
+              "key": 0,
+              "value": "\"Milk\""
+            },
+            {
+              "field": "Flagged",
+              "key": 15,
+              "value": "true"
+            }
+          ],
+          "head": {
+            "hash": "0909090909090909090909090909090909090909090909090909090909090909",
+            "len": 5
+          },
+          "hlc": {
+            "counter": 1,
+            "device": "02020202020242028202020202020202",
+            "wall_ms": 1000
+          },
+          "id": "h'03030303030343038303030303030303'",
+          "kind": 3,
+          "name": "UpdateTask"
+        },
+        "written": "02a500831903e8015002020202020242028202020202020202010302500303030303034303830303030303030304828200644d696c6b820ff505820558200909090909090909090909090909090909090909090909090909090909090909"
+      }
+    },
+    {
+      "name": "spec-v1-update-before-heads",
+      "description": "The worked `0x01` example, from an app before heads: no `more` at all, so no head. A reader writing it again adds `more` = `00`.",
+      "spec": "3-ops.md#an-update-in-0x01",
+      "kind": "op-decode",
+      "input": {
+        "bytes": "010102100404040404044404840404040404040403100202020202024202820202020202020201000178"
+      },
+      "expect": {
+        "op": {
+          "fields": [
+            {
+              "field": "Title",
+              "key": 0,
+              "value": "\"x\""
+            }
+          ],
+          "head": null,
+          "hlc": {
+            "counter": 2,
+            "device": "04040404040444048404040404040404",
+            "wall_ms": 1
+          },
+          "id": "h'02020202020242028202020202020202'",
+          "kind": 3,
+          "name": "UpdateTask"
+        },
+        "written": "01010210040404040404440484040404040404040310020202020202420282020202020202020100017800"
+      }
+    },
+    {
+      "name": "v1-head-that-doesnt-parse-is-no-head",
+      "description": "A `0x01` op followed by `more` bytes that don't parse (`01 ff`): the op counts, with no head.",
+      "spec": "3-ops.md#35-encoding-0x01-postcard",
+      "kind": "op-decode",
+      "input": {
+        "bytes": "01010210040404040404440484040404040404040310020202020202420282020202020202020100017801ff"
+      },
+      "expect": {
+        "op": {
+          "fields": [
+            {
+              "field": "Title",
+              "key": 0,
+              "value": "\"x\""
+            }
+          ],
+          "head": null,
+          "hlc": {
+            "counter": 2,
+            "device": "04040404040444048404040404040404",
+            "wall_ms": 1
+          },
+          "id": "h'02020202020242028202020202020202'",
+          "kind": 3,
+          "name": "UpdateTask"
+        },
+        "written": "01010210040404040404440484040404040404040310020202020202420282020202020202020100017800"
+      }
+    },
+    {
+      "name": "v1-bytes-after-more-ignored",
+      "description": "A `0x01` op with a head, then two bytes more: they are ignored, so fields may be appended to `more`.",
+      "spec": "3-ops.md#35-encoding-0x01-postcard",
+      "kind": "op-decode",
+      "input": {
+        "bytes": "010102100404040404044404840404040404040403100202020202024202820202020202020201000178010509090909090909090909090909090909090909090909090909090909090909090708"
+      },
+      "expect": {
+        "op": {
+          "fields": [
+            {
+              "field": "Title",
+              "key": 0,
+              "value": "\"x\""
+            }
+          ],
+          "head": {
+            "hash": "0909090909090909090909090909090909090909090909090909090909090909",
+            "len": 5
+          },
+          "hlc": {
+            "counter": 2,
+            "device": "04040404040444048404040404040404",
+            "wall_ms": 1
+          },
+          "id": "h'02020202020242028202020202020202'",
+          "kind": 3,
+          "name": "UpdateTask"
+        },
+        "written": "01010210040404040404440484040404040404040310020202020202420282020202020202020100017801050909090909090909090909090909090909090909090909090909090909090909"
+      }
+    },
+    {
+      "name": "v1-date-spelling-not-checked",
+      "description": "A `0x01` `PlannedFor` on `\"2026-1-5\"`: the reference reads `0x01` dates with chrono's parser and doesn't check the spelling, so it reads 5 January 2026, and writes `\"2026-01-05\"` again.",
+      "spec": "3-ops.md#35-encoding-0x01-postcard",
+      "kind": "op-decode",
+      "input": {
+        "bytes": "01e8070110020202020202420282020202020202020310030303030303430383030303030303030104010008323032362d312d35"
+      },
+      "expect": {
+        "op": {
+          "fields": [
+            {
+              "field": "PlannedFor",
+              "key": 4,
+              "value": "[0, \"2026-01-05\"]"
+            }
+          ],
+          "head": null,
+          "hlc": {
+            "counter": 1,
+            "device": "02020202020242028202020202020202",
+            "wall_ms": 1000
+          },
+          "id": "h'03030303030343038303030303030303'",
+          "kind": 3,
+          "name": "UpdateTask"
+        },
+        "written": "01e807011002020202020242028202020202020202031003030303030343038303030303030303010401000a323032362d30312d303500"
+      }
+    },
+    {
+      "name": "v1-date-signed-year-any-digits",
+      "description": "A `0x01` `PlannedFor` on `\"+0000000002026-01-05\"`: after a sign chrono reads a year of any number of digits, so this is 5 January 2026, written `\"2026-01-05\"` again.",
+      "spec": "3-ops.md#dates-and-times",
+      "kind": "op-decode",
+      "input": {
+        "bytes": "01e80701100202020202024202820202020202020203100303030303034303830303030303030301040100142b303030303030303030323032362d30312d3035"
+      },
+      "expect": {
+        "op": {
+          "fields": [
+            {
+              "field": "PlannedFor",
+              "key": 4,
+              "value": "[0, \"2026-01-05\"]"
+            }
+          ],
+          "head": null,
+          "hlc": {
+            "counter": 1,
+            "device": "02020202020242028202020202020202",
+            "wall_ms": 1000
+          },
+          "id": "h'03030303030343038303030303030303'",
+          "kind": 3,
+          "name": "UpdateTask"
+        },
+        "written": "01e807011002020202020242028202020202020202031003030303030343038303030303030303010401000a323032362d30312d303500"
+      }
+    },
+    {
+      "name": "v1-date-unsigned-year-of-five-digits",
+      "description": "A `0x01` `PlannedFor` on `\"02026-01-05\"`: without a sign chrono reads at most four year digits, so the fifth is where `-` should be.",
+      "spec": "3-ops.md#dates-and-times",
+      "kind": "op-refuse",
+      "input": {
+        "bytes": "01e807011002020202020242028202020202020202031003030303030343038303030303030303010401000b30323032362d30312d3035"
+      },
+      "expect": {
+        "error": "Malformed"
+      }
+    },
+    {
+      "name": "v1-extension-field-read",
+      "description": "A `0x01` op holding `TaskField::Extension` (17), which a writer MUST NOT write in `0x01`: the reference reads it anyway, as its postcard layout says.",
+      "spec": "3-ops.md#35-encoding-0x01-postcard",
+      "kind": "op-decode",
+      "input": {
+        "bytes": "01e8070110020202020202420282020202020202020310030303030303430383030303030303030111126578616d706c652e6170702f656e65726779010101"
+      },
+      "expect": {
+        "op": {
+          "fields": [
+            {
+              "field": "Extension",
+              "id": "\"example.app/energy\"",
+              "key": 17,
+              "value": "1"
+            }
+          ],
+          "head": null,
+          "hlc": {
+            "counter": 1,
+            "device": "02020202020242028202020202020202",
+            "wall_ms": 1000
+          },
+          "id": "h'03030303030343038303030303030303'",
+          "kind": 3,
+          "name": "UpdateTask"
+        },
+        "written": "01e8070110020202020202420282020202020202020310030303030303430383030303030303030111126578616d706c652e6170702f656e6572677901010100"
+      }
+    },
+    {
+      "name": "v1-longer-varint-accepted",
+      "description": "`wall_ms` 1 written as the two-byte varint `81 00`: the reference reads it as 1. A writer writes the shortest form.",
+      "spec": "3-ops.md#35-encoding-0x01-postcard",
+      "kind": "op-decode",
+      "input": {
+        "bytes": "01810002100404040404044404840404040404040403100202020202024202820202020202020201000178"
+      },
+      "expect": {
+        "op": {
+          "fields": [
+            {
+              "field": "Title",
+              "key": 0,
+              "value": "\"x\""
+            }
+          ],
+          "head": null,
+          "hlc": {
+            "counter": 2,
+            "device": "04040404040444048404040404040404",
+            "wall_ms": 1
+          },
+          "id": "h'02020202020242028202020202020202'",
+          "kind": 3,
+          "name": "UpdateTask"
+        },
+        "written": "01010210040404040404440484040404040404040310020202020202420282020202020202020100017800"
+      }
+    },
+    {
+      "name": "spec-unknown-field-kept",
+      "description": "The worked example: task field 40 with id `\"a\"` and value `{1: [true]}` is kept as it came and written back byte for byte.",
+      "spec": "3-ops.md#fields-it-doesnt-know",
+      "kind": "op-decode",
+      "input": {
+        "bytes": "02a400831903e8015002020202020242028202020202020202010302500303030303034303830303030303030304828200644d696c6b8318286161a10181f5"
+      },
+      "expect": {
+        "op": {
+          "fields": [
+            {
+              "field": "Title",
+              "key": 0,
+              "value": "\"Milk\""
+            },
+            {
+              "id": "\"a\"",
+              "kept": true,
+              "key": 40,
+              "value": "{1: [true]}"
+            }
+          ],
+          "head": null,
+          "hlc": {
+            "counter": 1,
+            "device": "02020202020242028202020202020202",
+            "wall_ms": 1000
+          },
+          "id": "h'03030303030343038303030303030303'",
+          "kind": 3,
+          "name": "UpdateTask"
+        },
+        "written": "02a400831903e8015002020202020242028202020202020202010302500303030303034303830303030303030304828200644d696c6b8318286161a10181f5"
+      }
+    },
+    {
+      "name": "spec-unknown-record-kind-kept",
+      "description": "The worked example: kind 42 with id `\"p1\"`, kept as a record and written back byte for byte.",
+      "spec": "3-ops.md#records-of-a-kind-it-doesnt-know",
+      "kind": "op-decode",
+      "input": {
+        "bytes": "02a400831903e801500202020202024202820202020202020201182a026270310482820064416e6e61830101f5"
+      },
+      "expect": {
+        "op": {
+          "fields": [
+            {
+              "kept": true,
+              "key": 0,
+              "value": "\"Anna\""
+            },
+            {
+              "id": "1",
+              "kept": true,
+              "key": 1,
+              "value": "true"
+            }
+          ],
+          "head": null,
+          "hlc": {
+            "counter": 1,
+            "device": "02020202020242028202020202020202",
+            "wall_ms": 1000
+          },
+          "id": "\"p1\"",
+          "kept": true,
+          "kind": 42,
+          "name": "Record"
+        },
+        "written": "02a400831903e801500202020202024202820202020202020201182a026270310482820064416e6e61830101f5"
+      }
+    },
+    {
+      "name": "unknown-op-map-key-ignored",
+      "description": "Op map key 7, which no reader knows yet, holding `true`: ignored, and gone once the op is written again.",
+      "spec": "3-ops.md#the-op-map",
+      "kind": "op-decode",
+      "input": {
+        "bytes": "02a500831903e8015002020202020242028202020202020202010302500303030303034303830303030303030304818200644d696c6b07f5"
+      },
+      "expect": {
+        "op": {
+          "fields": [
+            {
+              "field": "Title",
+              "key": 0,
+              "value": "\"Milk\""
+            }
+          ],
+          "head": null,
+          "hlc": {
+            "counter": 1,
+            "device": "02020202020242028202020202020202",
+            "wall_ms": 1000
+          },
+          "id": "h'03030303030343038303030303030303'",
+          "kind": 3,
+          "name": "UpdateTask"
+        },
+        "written": "02a400831903e8015002020202020242028202020202020202010302500303030303034303830303030303030304818200644d696c6b"
+      }
+    },
+    {
+      "name": "crit-naming-a-known-field-reads",
+      "description": "`crit` [15]: task key 15 (`Flagged`) is one the reader knows, so it reads the op. The core never writes `crit`, so it is gone once written again.",
+      "spec": "3-ops.md#crit",
+      "kind": "op-decode",
+      "input": {
+        "bytes": "02a500831903e8015002020202020242028202020202020202010302500303030303034303830303030303030304818200644d696c6b06810f"
+      },
+      "expect": {
+        "op": {
+          "fields": [
+            {
+              "field": "Title",
+              "key": 0,
+              "value": "\"Milk\""
+            }
+          ],
+          "head": null,
+          "hlc": {
+            "counter": 1,
+            "device": "02020202020242028202020202020202",
+            "wall_ms": 1000
+          },
+          "id": "h'03030303030343038303030303030303'",
+          "kind": 3,
+          "name": "UpdateTask"
+        },
+        "written": "02a400831903e8015002020202020242028202020202020202010302500303030303034303830303030303030304818200644d696c6b"
+      }
+    },
+    {
+      "name": "crit-naming-a-known-kind-reads",
+      "description": "`crit` [1004]: record kind 4 (documents) is one the reader knows, so it reads the op.",
+      "spec": "3-ops.md#crit",
+      "kind": "op-decode",
+      "input": {
+        "bytes": "02a500831903e8015002020202020242028202020202020202010302500303030303034303830303030303030304818200644d696c6b06811903ec"
+      },
+      "expect": {
+        "op": {
+          "fields": [
+            {
+              "field": "Title",
+              "key": 0,
+              "value": "\"Milk\""
+            }
+          ],
+          "head": null,
+          "hlc": {
+            "counter": 1,
+            "device": "02020202020242028202020202020202",
+            "wall_ms": 1000
+          },
+          "id": "h'03030303030343038303030303030303'",
+          "kind": 3,
+          "name": "UpdateTask"
+        },
+        "written": "02a400831903e8015002020202020242028202020202020202010302500303030303034303830303030303030304818200644d696c6b"
+      }
+    },
+    {
+      "name": "deepest-nesting-accepted",
+      "description": "A kept field whose value is 30 arrays one inside the other: its innermost item sits inside 32 arrays and maps, counting the op map, and is read.",
+      "spec": "3-ops.md#the-deterministic-form",
+      "kind": "op-decode",
+      "input": {
+        "bytes": "02a400831903e801500202020202024202820202020202020201030250030303030303430383030303030303030481821828818181818181818181818181818181818181818181818181818181818180"
+      },
+      "expect": {
+        "op": {
+          "fields": [
+            {
+              "kept": true,
+              "key": 40,
+              "value": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]"
+            }
+          ],
+          "head": null,
+          "hlc": {
+            "counter": 1,
+            "device": "02020202020242028202020202020202",
+            "wall_ms": 1000
+          },
+          "id": "h'03030303030343038303030303030303'",
+          "kind": 3,
+          "name": "UpdateTask"
+        },
+        "written": "02a400831903e801500202020202024202820202020202020201030250030303030303430383030303030303030481821828818181818181818181818181818181818181818181818181818181818180"
+      }
+    },
+    {
+      "name": "empty-op",
+      "description": "An op of no bytes is `Malformed`.",
+      "spec": "3-ops.md#31-the-version-byte",
+      "kind": "op-refuse",
+      "input": {
+        "bytes": ""
+      },
+      "expect": {
+        "error": "Malformed"
+      }
+    },
+    {
+      "name": "version-0x03",
+      "description": "A first byte other than `0x01` or `0x02` (here `0x03`, then a `0x02` body).",
+      "spec": "3-ops.md#31-the-version-byte",
+      "kind": "op-refuse",
+      "input": {
+        "bytes": "03a400831903e8015002020202020242028202020202020202010302500303030303034303830303030303030304818200644d696c6b"
+      },
+      "expect": {
+        "error": "UnsupportedVersion",
+        "version": 3
+      }
+    },
+    {
+      "name": "spec-crit-unknown-field",
+      "description": "The worked example: an update with no fields and `crit` [40]; task key 40 is above the reader's highest (17).",
+      "spec": "3-ops.md#crit",
+      "kind": "op-refuse",
+      "input": {
+        "bytes": "02a500831903e80150020202020202420282020202020202020103025003030303030343038303030303030303048006811828"
+      },
+      "expect": {
+        "error": "Critical",
+        "key": 40
+      }
+    },
+    {
+      "name": "crit-unknown-record-kind",
+      "description": "Kind 42 with `crit` [1042]: the reader doesn't know record kind 42, so it refuses the op instead of keeping it.",
+      "spec": "3-ops.md#crit",
+      "kind": "op-refuse",
+      "input": {
+        "bytes": "02a500831903e801500202020202024202820202020202020201182a026270310482820064416e6e61830101f50681190412"
+      },
+      "expect": {
+        "error": "Critical",
+        "key": 1042
+      }
+    },
+    {
+      "name": "crit-field-of-an-unknown-kind",
+      "description": "Kind 42 with `crit` [0]: a reader that doesn't know the op's kind refuses it for any field key.",
+      "spec": "3-ops.md#crit",
+      "kind": "op-refuse",
+      "input": {
+        "bytes": "02a500831903e801500202020202024202820202020202020201182a026270310482820064416e6e61830101f5068100"
+      },
+      "expect": {
+        "error": "Critical",
+        "key": 0
+      }
+    },
+    {
+      "name": "map-keys-out-of-order",
+      "description": "The op map with key 1 before key 0.",
+      "spec": "3-ops.md#the-deterministic-form",
+      "kind": "op-refuse",
+      "input": {
+        "bytes": "02a4010300831903e801500202020202024202820202020202020202500303030303034303830303030303030304818200644d696c6b"
+      },
+      "expect": {
+        "error": "Malformed"
+      }
+    },
+    {
+      "name": "duplicate-map-key",
+      "description": "The op map with key 2 twice (same value): keys must be unique.",
+      "spec": "3-ops.md#the-deterministic-form",
+      "kind": "op-refuse",
+      "input": {
+        "bytes": "02a500831903e8015002020202020242028202020202020202010302500303030303034303830303030303030302500303030303034303830303030303030304818200644d696c6b"
+      },
+      "expect": {
+        "error": "Malformed"
+      }
+    },
+    {
+      "name": "integer-not-in-shortest-form",
+      "description": "The kind, 3, written as `18 03` instead of `03`.",
+      "spec": "3-ops.md#the-deterministic-form",
+      "kind": "op-refuse",
+      "input": {
+        "bytes": "02a400831903e801500202020202024202820202020202020201180302500303030303034303830303030303030304818200644d696c6b"
+      },
+      "expect": {
+        "error": "Malformed"
+      }
+    },
+    {
+      "name": "indefinite-length-array",
+      "description": "The fields array of indefinite length (`9f … ff`).",
+      "spec": "3-ops.md#the-deterministic-form",
+      "kind": "op-refuse",
+      "input": {
+        "bytes": "02a400831903e80150020202020202420282020202020202020103025003030303030343038303030303030303049f8200644d696c6bff"
+      },
+      "expect": {
+        "error": "Malformed"
+      }
+    },
+    {
+      "name": "float",
+      "description": "A title written as the half float 1.0 (`f9 3c00`).",
+      "spec": "3-ops.md#the-deterministic-form",
+      "kind": "op-refuse",
+      "input": {
+        "bytes": "02a400831903e8015002020202020242028202020202020202010302500303030303034303830303030303030304818200f93c00"
+      },
+      "expect": {
+        "error": "Malformed"
+      }
+    },
+    {
+      "name": "tag",
+      "description": "A title inside tag 32 (`d8 20`).",
+      "spec": "3-ops.md#the-deterministic-form",
+      "kind": "op-refuse",
+      "input": {
+        "bytes": "02a400831903e8015002020202020242028202020202020202010302500303030303034303830303030303030304818200d820644d696c6b"
+      },
+      "expect": {
+        "error": "Malformed"
+      }
+    },
+    {
+      "name": "text-not-utf8",
+      "description": "A title of the bytes `4d ff`, which aren't UTF-8.",
+      "spec": "3-ops.md#the-deterministic-form",
+      "kind": "op-refuse",
+      "input": {
+        "bytes": "02a400831903e8015002020202020242028202020202020202010302500303030303034303830303030303030304818200624dff"
+      },
+      "expect": {
+        "error": "Malformed"
+      }
+    },
+    {
+      "name": "nesting-too-deep",
+      "description": "As `deepest-nesting-accepted`, one array deeper: the innermost item sits inside 33.",
+      "spec": "3-ops.md#the-deterministic-form",
+      "kind": "op-refuse",
+      "input": {
+        "bytes": "02a400831903e80150020202020202420282020202020202020103025003030303030343038303030303030303048182182881818181818181818181818181818181818181818181818181818181818180"
+      },
+      "expect": {
+        "error": "Malformed"
+      }
+    },
+    {
+      "name": "bytes-after-the-map",
+      "description": "A valid op followed by one more byte (`00`).",
+      "spec": "3-ops.md#the-deterministic-form",
+      "kind": "op-refuse",
+      "input": {
+        "bytes": "02a400831903e8015002020202020242028202020202020202010302500303030303034303830303030303030304818200644d696c6b00"
+      },
+      "expect": {
+        "error": "Malformed"
+      }
+    },
+    {
+      "name": "empty-bytes-as-h-empty",
+      "description": "An empty `Layout` (list key 8) written as `h''` (`40`) instead of `[]` (`80`).",
+      "spec": "3-ops.md#value-shapes",
+      "kind": "op-refuse",
+      "input": {
+        "bytes": "02a300831903e801500202020202024202820202020202020201010481820840"
+      },
+      "expect": {
+        "error": "Malformed"
+      }
+    },
+    {
+      "name": "bool-as-integer",
+      "description": "`Flagged` (15) written as `1` instead of `true`.",
+      "spec": "3-ops.md#strict-reading-one-encoding-per-value",
+      "kind": "op-refuse",
+      "input": {
+        "bytes": "02a400831903e801500202020202024202820202020202020201030250030303030303430383030303030303030481820f01"
+      },
+      "expect": {
+        "error": "Malformed"
+      }
+    },
+    {
+      "name": "bare-choice-as-array",
+      "description": "`State` `Open` written as `[0]` instead of `0`.",
+      "spec": "3-ops.md#strict-reading-one-encoding-per-value",
+      "kind": "op-refuse",
+      "input": {
+        "bytes": "02a400831903e80150020202020202420282020202020202020103025003030303030343038303030303030303048182038100"
+      },
+      "expect": {
+        "error": "Malformed"
+      }
+    },
+    {
+      "name": "u8-holding-256",
+      "description": "`DeviceOps` (list key 24) with version 256, which doesn't fit its `u8`.",
+      "spec": "3-ops.md#strict-reading-one-encoding-per-value",
+      "kind": "op-refuse",
+      "input": {
+        "bytes": "02a300831903e8015002020202020242028202020202020202010104818318185002020202020242028202020202020202190100"
+      },
+      "expect": {
+        "error": "Malformed"
+      }
+    },
+    {
+      "name": "sort-key-not-a-fractional-index",
+      "description": "`SortKey` (2) `\"V0\"`: a key may not end in `0`.",
+      "spec": "3-ops.md#strict-reading-one-encoding-per-value",
+      "kind": "op-refuse",
+      "input": {
+        "bytes": "02a400831903e8015002020202020242028202020202020202010302500303030303034303830303030303030304818202625630"
+      },
+      "expect": {
+        "error": "Malformed"
+      }
+    },
+    {
+      "name": "unknown-time-zone-kept",
+      "description": "`PlannedFor` (4) zoned to `\"Mars/Olympus\"`, a zone the reader's tz database doesn't have: the op is read and the field kept as an unknown field, written back byte for byte (2.8.5).",
+      "spec": "3-ops.md#strict-reading-one-encoding-per-value",
+      "kind": "op-decode",
+      "input": {
+        "bytes": "02a400831903e8015002020202020242028202020202020202010302500303030303034303830303030303030304818204830273323032362d31312d32385430383a30303a30306c4d6172732f4f6c796d707573"
+      },
+      "expect": {
+        "op": {
+          "fields": [
+            {
+              "kept": true,
+              "key": 4,
+              "value": "[2, \"2026-11-28T08:00:00\", \"Mars/Olympus\"]"
+            }
+          ],
+          "head": null,
+          "hlc": {
+            "counter": 1,
+            "device": "02020202020242028202020202020202",
+            "wall_ms": 1000
+          },
+          "id": "h'03030303030343038303030303030303'",
+          "kind": 3,
+          "name": "UpdateTask"
+        },
+        "written": "02a400831903e8015002020202020242028202020202020202010302500303030303034303830303030303030304818204830273323032362d31312d32385430383a30303a30306c4d6172732f4f6c796d707573"
+      }
+    },
+    {
+      "name": "time-fraction-not-as-written",
+      "description": "`PlannedFor` floating at `\"2026-11-28T08:00:00.5\"`: the core writes half a second as `.500`, so this spelling isn't read.",
+      "spec": "3-ops.md#strict-reading-one-encoding-per-value",
+      "kind": "op-refuse",
+      "input": {
+        "bytes": "02a400831903e8015002020202020242028202020202020202010302500303030303034303830303030303030304818204820175323032362d31312d32385430383a30303a30302e35"
+      },
+      "expect": {
+        "error": "Malformed"
+      }
+    },
+    {
+      "name": "date-year-past-9999",
+      "description": "`PlannedFor` (4) on `\"+10000-01-01\"`: a year past 9999 has its sign and is read.",
+      "spec": "3-ops.md#strict-reading-one-encoding-per-value",
+      "kind": "op-decode",
+      "input": {
+        "bytes": "02a400831903e801500202020202024202820202020202020201030250030303030303430383030303030303030481820482006c2b31303030302d30312d3031"
+      },
+      "expect": {
+        "op": {
+          "fields": [
+            {
+              "field": "PlannedFor",
+              "key": 4,
+              "value": "[0, \"+10000-01-01\"]"
+            }
+          ],
+          "head": null,
+          "hlc": {
+            "counter": 1,
+            "device": "02020202020242028202020202020202",
+            "wall_ms": 1000
+          },
+          "id": "h'03030303030343038303030303030303'",
+          "kind": 3,
+          "name": "UpdateTask"
+        },
+        "written": "02a400831903e801500202020202024202820202020202020201030250030303030303430383030303030303030481820482006c2b31303030302d30312d3031"
+      }
+    },
+    {
+      "name": "date-year-before-0",
+      "description": "`PlannedFor` (4) on `\"-0001-01-01\"`: a year before 0 has its sign and at least four digits.",
+      "spec": "3-ops.md#strict-reading-one-encoding-per-value",
+      "kind": "op-decode",
+      "input": {
+        "bytes": "02a400831903e801500202020202024202820202020202020201030250030303030303430383030303030303030481820482006b2d303030312d30312d3031"
+      },
+      "expect": {
+        "op": {
+          "fields": [
+            {
+              "field": "PlannedFor",
+              "key": 4,
+              "value": "[0, \"-0001-01-01\"]"
+            }
+          ],
+          "head": null,
+          "hlc": {
+            "counter": 1,
+            "device": "02020202020242028202020202020202",
+            "wall_ms": 1000
+          },
+          "id": "h'03030303030343038303030303030303'",
+          "kind": 3,
+          "name": "UpdateTask"
+        },
+        "written": "02a400831903e801500202020202024202820202020202020201030250030303030303430383030303030303030481820482006b2d303030312d30312d3031"
+      }
+    },
+    {
+      "name": "date-year-past-9999-without-sign",
+      "description": "`PlannedFor` (4) on `\"10000-01-01\"`: a year past 9999 needs its sign.",
+      "spec": "3-ops.md#strict-reading-one-encoding-per-value",
+      "kind": "op-refuse",
+      "input": {
+        "bytes": "02a400831903e801500202020202024202820202020202020201030250030303030303430383030303030303030481820482006b31303030302d30312d3031"
+      },
+      "expect": {
+        "error": "Malformed"
+      }
+    },
+    {
+      "name": "date-sign-on-a-four-digit-year",
+      "description": "`PlannedFor` (4) on `\"+2026-11-28\"`: a year from 0 to 9999 is written without a sign.",
+      "spec": "3-ops.md#strict-reading-one-encoding-per-value",
+      "kind": "op-refuse",
+      "input": {
+        "bytes": "02a400831903e801500202020202024202820202020202020201030250030303030303430383030303030303030481820482006b2b323032362d31312d3238"
+      },
+      "expect": {
+        "error": "Malformed"
+      }
+    },
+    {
+      "name": "date-past-the-calendar",
+      "description": "`PlannedFor` (4) on `\"+262143-01-01\"`: the last date is `+262142-12-31`.",
+      "spec": "3-ops.md#strict-reading-one-encoding-per-value",
+      "kind": "op-refuse",
+      "input": {
+        "bytes": "02a400831903e801500202020202024202820202020202020201030250030303030303430383030303030303030481820482006d2b3236323134332d30312d3031"
+      },
+      "expect": {
+        "error": "Malformed"
+      }
+    },
+    {
+      "name": "time-leap-second",
+      "description": "`PlannedFor` (4) floating at `\"2026-12-31T23:59:60\"`: second 60, a leap second, is read and written back.",
+      "spec": "3-ops.md#strict-reading-one-encoding-per-value",
+      "kind": "op-decode",
+      "input": {
+        "bytes": "02a400831903e8015002020202020242028202020202020202010302500303030303034303830303030303030304818204820173323032362d31322d33315432333a35393a3630"
+      },
+      "expect": {
+        "op": {
+          "fields": [
+            {
+              "field": "PlannedFor",
+              "key": 4,
+              "value": "[1, \"2026-12-31T23:59:60\"]"
+            }
+          ],
+          "head": null,
+          "hlc": {
+            "counter": 1,
+            "device": "02020202020242028202020202020202",
+            "wall_ms": 1000
+          },
+          "id": "h'03030303030343038303030303030303'",
+          "kind": 3,
+          "name": "UpdateTask"
+        },
+        "written": "02a400831903e8015002020202020242028202020202020202010302500303030303034303830303030303030304818204820173323032362d31322d33315432333a35393a3630"
+      }
+    },
+    {
+      "name": "time-zone-wrong-case-kept",
+      "description": "`PlannedFor` (4) zoned to `\"europe/berlin\"`: names match exactly, so this isn't `Europe/Berlin`. The field is kept as an unknown field (2.8.5).",
+      "spec": "3-ops.md#strict-reading-one-encoding-per-value",
+      "kind": "op-decode",
+      "input": {
+        "bytes": "02a400831903e8015002020202020242028202020202020202010302500303030303034303830303030303030304818204830273323032362d31312d32385430383a30303a30306d6575726f70652f6265726c696e"
+      },
+      "expect": {
+        "op": {
+          "fields": [
+            {
+              "kept": true,
+              "key": 4,
+              "value": "[2, \"2026-11-28T08:00:00\", \"europe/berlin\"]"
+            }
+          ],
+          "head": null,
+          "hlc": {
+            "counter": 1,
+            "device": "02020202020242028202020202020202",
+            "wall_ms": 1000
+          },
+          "id": "h'03030303030343038303030303030303'",
+          "kind": 3,
+          "name": "UpdateTask"
+        },
+        "written": "02a400831903e8015002020202020242028202020202020202010302500303030303034303830303030303030304818204830273323032362d31312d32385430383a30303a30306d6575726f70652f6265726c696e"
+      }
+    },
+    {
+      "name": "time-zone-offset-kept",
+      "description": "`PlannedFor` (4) zoned to `\"+05:00\"`: an offset isn't a zone name, so the field is kept as an unknown field (2.8.5).",
+      "spec": "3-ops.md#strict-reading-one-encoding-per-value",
+      "kind": "op-decode",
+      "input": {
+        "bytes": "02a400831903e8015002020202020242028202020202020202010302500303030303034303830303030303030304818204830273323032362d31312d32385430383a30303a3030662b30353a3030"
+      },
+      "expect": {
+        "op": {
+          "fields": [
+            {
+              "kept": true,
+              "key": 4,
+              "value": "[2, \"2026-11-28T08:00:00\", \"+05:00\"]"
+            }
+          ],
+          "head": null,
+          "hlc": {
+            "counter": 1,
+            "device": "02020202020242028202020202020202",
+            "wall_ms": 1000
+          },
+          "id": "h'03030303030343038303030303030303'",
+          "kind": 3,
+          "name": "UpdateTask"
+        },
+        "written": "02a400831903e8015002020202020242028202020202020202010302500303030303034303830303030303030304818204830273323032362d31312d32385430383a30303a3030662b30353a3030"
+      }
+    },
+    {
+      "name": "time-zone-link-wrong-case-kept",
+      "description": "`PlannedFor` (4) zoned to `\"US/EASTERN\"`: the link `US/Eastern` in the wrong case. Names match exactly, links too, so the field is kept as an unknown field (2.8.5), though a host such as `Intl` takes it.",
+      "spec": "3-ops.md#strict-reading-one-encoding-per-value",
+      "kind": "op-decode",
+      "input": {
+        "bytes": "02a400831903e8015002020202020242028202020202020202010302500303030303034303830303030303030304818204830273323032362d31312d32385430383a30303a30306a55532f4541535445524e"
+      },
+      "expect": {
+        "op": {
+          "fields": [
+            {
+              "kept": true,
+              "key": 4,
+              "value": "[2, \"2026-11-28T08:00:00\", \"US/EASTERN\"]"
+            }
+          ],
+          "head": null,
+          "hlc": {
+            "counter": 1,
+            "device": "02020202020242028202020202020202",
+            "wall_ms": 1000
+          },
+          "id": "h'03030303030343038303030303030303'",
+          "kind": 3,
+          "name": "UpdateTask"
+        },
+        "written": "02a400831903e8015002020202020242028202020202020202010302500303030303034303830303030303030304818204830273323032362d31312d32385430383a30303a30306a55532f4541535445524e"
+      }
+    },
+    {
+      "name": "time-zone-backzone-kept",
+      "description": "`PlannedFor` (4) zoned to `\"Asia/Hanoi\"`, a zone only in the tz database's `backzone` file, which the reference leaves out: kept as an unknown field (2.8.5).",
+      "spec": "3-ops.md#strict-reading-one-encoding-per-value",
+      "kind": "op-decode",
+      "input": {
+        "bytes": "02a400831903e8015002020202020242028202020202020202010302500303030303034303830303030303030304818204830273323032362d31312d32385430383a30303a30306a417369612f48616e6f69"
+      },
+      "expect": {
+        "op": {
+          "fields": [
+            {
+              "kept": true,
+              "key": 4,
+              "value": "[2, \"2026-11-28T08:00:00\", \"Asia/Hanoi\"]"
+            }
+          ],
+          "head": null,
+          "hlc": {
+            "counter": 1,
+            "device": "02020202020242028202020202020202",
+            "wall_ms": 1000
+          },
+          "id": "h'03030303030343038303030303030303'",
+          "kind": 3,
+          "name": "UpdateTask"
+        },
+        "written": "02a400831903e8015002020202020242028202020202020202010302500303030303034303830303030303030304818204830273323032362d31312d32385430383a30303a30306a417369612f48616e6f69"
+      }
+    },
+    {
+      "name": "time-zone-link-as-written",
+      "description": "`PlannedFor` (4) zoned to `\"Asia/Calcutta\"`, a link in the tz database's `backward` file: read, and written back as that name, not `Asia/Kolkata` (2.8.5).",
+      "spec": "3-ops.md#strict-reading-one-encoding-per-value",
+      "kind": "op-decode",
+      "input": {
+        "bytes": "02a400831903e8015002020202020242028202020202020202010302500303030303034303830303030303030304818204830273323032362d31312d32385430383a30303a30306d417369612f43616c6375747461"
+      },
+      "expect": {
+        "op": {
+          "fields": [
+            {
+              "field": "PlannedFor",
+              "key": 4,
+              "value": "[2, \"2026-11-28T08:00:00\", \"Asia/Calcutta\"]"
+            }
+          ],
+          "head": null,
+          "hlc": {
+            "counter": 1,
+            "device": "02020202020242028202020202020202",
+            "wall_ms": 1000
+          },
+          "id": "h'03030303030343038303030303030303'",
+          "kind": 3,
+          "name": "UpdateTask"
+        },
+        "written": "02a400831903e8015002020202020242028202020202020202010302500303030303034303830303030303030304818204830273323032362d31312d32385430383a30303a30306d417369612f43616c6375747461"
+      }
+    },
+    {
+      "name": "task-id-of-15-bytes",
+      "description": "The task id (key 2) of 15 bytes.",
+      "spec": "3-ops.md#strict-reading-one-encoding-per-value",
+      "kind": "op-refuse",
+      "input": {
+        "bytes": "02a400831903e80150020202020202420282020202020202020103024f03030303030303030303030303030304818200644d696c6b"
+      },
+      "expect": {
+        "error": "Malformed"
+      }
+    },
+    {
+      "name": "known-field-with-an-id",
+      "description": "`Title` (0), a field a task has once, written as a 3-item entry `[0, \"a\", \"Milk\"]`.",
+      "spec": "3-ops.md#entries",
+      "kind": "op-refuse",
+      "input": {
+        "bytes": "02a400831903e80150020202020202420282020202020202020103025003030303030343038303030303030303048183006161644d696c6b"
+      },
+      "expect": {
+        "error": "Malformed"
+      }
+    },
+    {
+      "name": "entry-of-one-item",
+      "description": "An entry `[40]`: even a field the reader keeps needs 2 or 3 items.",
+      "spec": "3-ops.md#entries",
+      "kind": "op-refuse",
+      "input": {
+        "bytes": "02a400831903e801500202020202024202820202020202020201030250030303030303430383030303030303030481811828"
+      },
+      "expect": {
+        "error": "Malformed"
+      }
+    },
+    {
+      "name": "entry-of-four-items",
+      "description": "An entry `[40, 1, 2, 3]`.",
+      "spec": "3-ops.md#entries",
+      "kind": "op-refuse",
+      "input": {
+        "bytes": "02a400831903e801500202020202024202820202020202020201030250030303030303430383030303030303030481841828010203"
+      },
+      "expect": {
+        "error": "Malformed"
+      }
+    },
+    {
+      "name": "field-key-above-u32",
+      "description": "An entry whose key is 2³² (`1b 0000000100000000`): it doesn't fit 32 bits.",
+      "spec": "3-ops.md#entries",
+      "kind": "op-refuse",
+      "input": {
+        "bytes": "02a400831903e801500202020202024202820202020202020201030250030303030303430383030303030303030481821b0000000100000000f5"
+      },
+      "expect": {
+        "error": "Malformed"
+      }
+    },
+    {
+      "name": "field-key-negative",
+      "description": "An entry whose key is -1 (`20`): not an unsigned integer.",
+      "spec": "3-ops.md#entries",
+      "kind": "op-refuse",
+      "input": {
+        "bytes": "02a400831903e8015002020202020242028202020202020202010302500303030303034303830303030303030304818220f5"
+      },
+      "expect": {
+        "error": "Malformed"
+      }
+    },
+    {
+      "name": "op-map-key-not-a-uint",
+      "description": "The op map with a text key `\"x\"` after key 4: map keys must be unsigned integers.",
+      "spec": "3-ops.md#the-op-map",
+      "kind": "op-refuse",
+      "input": {
+        "bytes": "02a500831903e8015002020202020242028202020202020202010302500303030303034303830303030303030304818200644d696c6b6178f5"
+      },
+      "expect": {
+        "error": "Malformed"
+      }
+    },
+    {
+      "name": "kind-above-u32",
+      "description": "Kind 2³², with an id: a kind is at most 2³²−1.",
+      "spec": "3-ops.md#the-op-map",
+      "kind": "op-refuse",
+      "input": {
+        "bytes": "02a400831903e8015002020202020242028202020202020202011b000000010000000002500303030303034303830303030303030304818200644d696c6b"
+      },
+      "expect": {
+        "error": "Malformed"
+      }
+    },
+    {
+      "name": "record-kind-without-id",
+      "description": "Kind 42 with no key 2: kinds 2 and up must have an id.",
+      "spec": "3-ops.md#the-op-map",
+      "kind": "op-refuse",
+      "input": {
+        "bytes": "02a300831903e801500202020202024202820202020202020201182a0482820064416e6e61830101f5"
+      },
+      "expect": {
+        "error": "Malformed"
+      }
+    },
+    {
+      "name": "list-op-with-id",
+      "description": "Kind 1 (`UpdateList`) with key 2.",
+      "spec": "3-ops.md#the-op-map",
+      "kind": "op-refuse",
+      "input": {
+        "bytes": "02a400831903e80150020202020202420282020202020202020101025003030303030343038303030303030303048182006178"
+      },
+      "expect": {
+        "error": "Malformed"
+      }
+    },
+    {
+      "name": "update-with-parent",
+      "description": "Kind 3 (`UpdateTask`) with key 3: only kind 2 has a parent.",
+      "spec": "3-ops.md#the-op-map",
+      "kind": "op-refuse",
+      "input": {
+        "bytes": "02a500831903e8015002020202020242028202020202020202010302500303030303034303830303030303030303500404040404044404840404040404040404818200644d696c6b"
+      },
+      "expect": {
+        "error": "Malformed"
+      }
+    },
+    {
+      "name": "no-fields-key",
+      "description": "An op with no key 4: it must be there, even if empty.",
+      "spec": "3-ops.md#the-op-map",
+      "kind": "op-refuse",
+      "input": {
+        "bytes": "02a300831903e80150020202020202420282020202020202020103025003030303030343038303030303030303"
+      },
+      "expect": {
+        "error": "Malformed"
+      }
+    },
+    {
+      "name": "v1-unknown-kind",
+      "description": "A `0x01` op whose kind variant is 7, which isn't one: postcard can't skip it.",
+      "spec": "3-ops.md#35-encoding-0x01-postcard",
+      "kind": "op-refuse",
+      "input": {
+        "bytes": "01e8070110020202020202420282020202020202020710030303030303430383030303030303030100044d696c6b"
+      },
+      "expect": {
+        "error": "Malformed"
+      }
+    },
+    {
+      "name": "v1-unknown-field",
+      "description": "A `0x01` update whose field variant is 40: a reader refuses the whole op.",
+      "spec": "3-ops.md#35-encoding-0x01-postcard",
+      "kind": "op-refuse",
+      "input": {
+        "bytes": "01e8070110020202020202420282020202020202020310030303030303430383030303030303030128044d696c6b"
+      },
+      "expect": {
+        "error": "Malformed"
+      }
+    },
+    {
+      "name": "v1-cut-short",
+      "description": "A `0x01` op missing its last byte.",
+      "spec": "3-ops.md#35-encoding-0x01-postcard",
+      "kind": "op-refuse",
+      "input": {
+        "bytes": "01e8070110020202020202420282020202020202020310030303030303430383030303030303030100044d696c"
+      },
+      "expect": {
+        "error": "Malformed"
+      }
+    },
+    {
+      "name": "extension-names",
+      "description": "Names: `domain/field`, one `/`, each side of `a`–`z`, `0`–`9`, `.`, `-`, `_`, at most 128 bytes (the last two: 128 and 129 bytes).",
+      "spec": "3-ops.md#extension-fields",
+      "kind": "extension-names",
+      "input": {
+        "names": [
+          "example.app/energy",
+          "a/b",
+          "a_b-c.d/0_9",
+          "Example.app/energy",
+          "example.app",
+          "a/b/c",
+          "/energy",
+          "example.app/",
+          "exa mple/x",
+          "é/x",
+          "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd/fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        ]
+      },
+      "expect": {
+        "valid": [
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "name": "value-of-4096-bytes-passes",
+      "description": "A value of exactly 4096 bytes of CBOR (a byte string of 4093) on a new task: within the limit.",
+      "spec": "3-ops.md#extension-fields",
+      "kind": "extension-arrival",
+      "input": {
+        "before": [
+          "02a400831903e801500202020202024202820202020202020201020250030303030303430383030303030303030480"
+        ],
+        "op": "02a400831903e8025002020202020242028202020202020202010302500303030303034303830303030303030304818311706578616d706c652e6170702f626c6f62590ffd2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a"
+      },
+      "expect": {
+        "permitted": true
+      }
+    },
+    {
+      "name": "value-of-4097-bytes-refused",
+      "description": "A value of 4097 bytes of CBOR: the op is refused whole, though it holds nothing else.",
+      "spec": "3-ops.md#extension-fields",
+      "kind": "extension-arrival",
+      "input": {
+        "before": [
+          "02a400831903e801500202020202024202820202020202020201020250030303030303430383030303030303030480"
+        ],
+        "op": "02a400831903e8025002020202020242028202020202020202010302500303030303034303830303030303030304818311706578616d706c652e6170702f626c6f62590ffe2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a"
+      },
+      "expect": {
+        "permitted": false
+      }
+    },
+    {
+      "name": "a-33rd-name-refused",
+      "description": "A task with 32 live names gets a 33rd.",
+      "spec": "3-ops.md#extension-fields",
+      "kind": "extension-arrival",
+      "input": {
+        "before": [
+          "02a400831903e8015002020202020242028202020202020202010202500303030303034303830303030303030304982083116f6578616d706c652e6170702f6630300083116f6578616d706c652e6170702f6630310183116f6578616d706c652e6170702f6630320283116f6578616d706c652e6170702f6630330383116f6578616d706c652e6170702f6630340483116f6578616d706c652e6170702f6630350583116f6578616d706c652e6170702f6630360683116f6578616d706c652e6170702f6630370783116f6578616d706c652e6170702f6630380883116f6578616d706c652e6170702f6630390983116f6578616d706c652e6170702f6631300a83116f6578616d706c652e6170702f6631310b83116f6578616d706c652e6170702f6631320c83116f6578616d706c652e6170702f6631330d83116f6578616d706c652e6170702f6631340e83116f6578616d706c652e6170702f6631350f83116f6578616d706c652e6170702f6631361083116f6578616d706c652e6170702f6631371183116f6578616d706c652e6170702f6631381283116f6578616d706c652e6170702f6631391383116f6578616d706c652e6170702f6632301483116f6578616d706c652e6170702f6632311583116f6578616d706c652e6170702f6632321683116f6578616d706c652e6170702f6632331783116f6578616d706c652e6170702f663234181883116f6578616d706c652e6170702f663235181983116f6578616d706c652e6170702f663236181a83116f6578616d706c652e6170702f663237181b83116f6578616d706c652e6170702f663238181c83116f6578616d706c652e6170702f663239181d83116f6578616d706c652e6170702f663330181e83116f6578616d706c652e6170702f663331181f"
+        ],
+        "op": "02a400831903e80250020202020202420282020202020202020103025003030303030343038303030303030303048183116f6578616d706c652e6170702f6633321820"
+      },
+      "expect": {
+        "permitted": false
+      }
+    },
+    {
+      "name": "swapping-a-name-at-32-passes",
+      "description": "A task with 32 live names: one op deletes one and adds another, so it still has 32.",
+      "spec": "3-ops.md#extension-fields",
+      "kind": "extension-arrival",
+      "input": {
+        "before": [
+          "02a400831903e8015002020202020242028202020202020202010202500303030303034303830303030303030304982083116f6578616d706c652e6170702f6630300083116f6578616d706c652e6170702f6630310183116f6578616d706c652e6170702f6630320283116f6578616d706c652e6170702f6630330383116f6578616d706c652e6170702f6630340483116f6578616d706c652e6170702f6630350583116f6578616d706c652e6170702f6630360683116f6578616d706c652e6170702f6630370783116f6578616d706c652e6170702f6630380883116f6578616d706c652e6170702f6630390983116f6578616d706c652e6170702f6631300a83116f6578616d706c652e6170702f6631310b83116f6578616d706c652e6170702f6631320c83116f6578616d706c652e6170702f6631330d83116f6578616d706c652e6170702f6631340e83116f6578616d706c652e6170702f6631350f83116f6578616d706c652e6170702f6631361083116f6578616d706c652e6170702f6631371183116f6578616d706c652e6170702f6631381283116f6578616d706c652e6170702f6631391383116f6578616d706c652e6170702f6632301483116f6578616d706c652e6170702f6632311583116f6578616d706c652e6170702f6632321683116f6578616d706c652e6170702f6632331783116f6578616d706c652e6170702f663234181883116f6578616d706c652e6170702f663235181983116f6578616d706c652e6170702f663236181a83116f6578616d706c652e6170702f663237181b83116f6578616d706c652e6170702f663238181c83116f6578616d706c652e6170702f663239181d83116f6578616d706c652e6170702f663330181e83116f6578616d706c652e6170702f663331181f"
+        ],
+        "op": "02a400831903e80250020202020202420282020202020202020103025003030303030343038303030303030303048283116f6578616d706c652e6170702f663030f683116f6578616d706c652e6170702f6633321820"
+      },
+      "expect": {
+        "permitted": true
+      }
+    },
+    {
+      "name": "over-16384-bytes-refused",
+      "description": "A task whose names and values hold 16072 bytes gets one more name of 15 bytes with a value of 305: 16392 in all.",
+      "spec": "3-ops.md#extension-fields",
+      "kind": "extension-arrival",
+      "input": {
+        "before": [
+          "02a400831903e80150020202020202420282020202020202020102025003030303030343038303030303030303048483116f6578616d706c652e6170702f663030590fa02a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a83116f6578616d706c652e6170702f663031590fa02a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a83116f6578616d706c652e6170702f663032590fa02a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a83116f6578616d706c652e6170702f663033590fa02a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a"
+        ],
+        "op": "02a400831903e80250020202020202420282020202020202020103025003030303030343038303030303030303048183116f6578616d706c652e6170702f66303459012e2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a"
+      },
+      "expect": {
+        "permitted": false
+      }
+    },
+    {
+      "name": "bad-name-refused",
+      "description": "A write that sets a value under a bad name (`Example.app/x`).",
+      "spec": "3-ops.md#extension-fields",
+      "kind": "extension-arrival",
+      "input": {
+        "before": [
+          "02a400831903e801500202020202024202820202020202020201020250030303030303430383030303030303030480"
+        ],
+        "op": "02a400831903e80250020202020202420282020202020202020103025003030303030343038303030303030303048183116d4578616d706c652e6170702f7801"
+      },
+      "expect": {
+        "permitted": false
+      }
+    },
+    {
+      "name": "null-under-a-bad-name-passes",
+      "description": "A `null` under a bad name is ignored, not refused.",
+      "spec": "3-ops.md#extension-fields",
+      "kind": "extension-arrival",
+      "input": {
+        "before": [
+          "02a400831903e801500202020202024202820202020202020201020250030303030303430383030303030303030480"
+        ],
+        "op": "02a400831903e80250020202020202420282020202020202020103025003030303030343038303030303030303048183116d4578616d706c652e6170702f78f6"
+      },
+      "expect": {
+        "permitted": true
+      }
+    },
+    {
+      "name": "v1-value-not-one-cbor-item-passes",
+      "description": "A `0x01` op whose extension values aren't one CBOR item in the deterministic form: `ff` (a break, no item) and `18 01` (1 in a longer form). The reference keeps the bytes as they came, and only their length counts.",
+      "spec": "3-ops.md#extension-fields",
+      "kind": "extension-arrival",
+      "input": {
+        "before": [
+          "02a400831903e801500202020202024202820202020202020201020250030303030303430383030303030303030480"
+        ],
+        "op": "01e80701100202020202024202820202020202020203100303030303034303830303030303030302110d6578616d706c652e6170702f610101ff110d6578616d706c652e6170702f6201021801"
+      },
+      "expect": {
+        "permitted": true
+      }
+    }
+  ]
+}

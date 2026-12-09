@@ -1,0 +1,111 @@
+{
+  "source": "AppleReminders",
+  "lists": [
+    {
+      "name": "Reminders",
+      "leftOut": [],
+      "tasks": [
+        {
+          "title": "Dentist",
+          "notes": "Bring the card.\nhttps://dentist.example/booking",
+          "level": 0,
+          "plannedFor": "2026-11-12T14:30",
+          "deadline": null,
+          "repeat": null,
+          "reminders": [{ "type": "Before", "minutes": 60 }, { "type": "At", "at": "2026-11-12T13:30[UTC]" }],
+          "done": false,
+          "labels": [],
+          "priority": 3,
+          "flagged": false,
+          "comments": []
+        },
+        {
+          "title": "Stretch",
+          "notes": null,
+          "level": 0,
+          "plannedFor": "2026-11-09T07:00",
+          "deadline": null,
+          "repeat": {
+            "frequency": "Weekly",
+            "interval": 1,
+            "weekdays": [{ "weekday": "Mon", "n": 0 }, { "weekday": "Thu", "n": 0 }],
+            "monthDays": [],
+            "months": [],
+            "setPosition": null,
+            "fromCompletion": false,
+            "start": null,
+            "until": "2027-03-31",
+            "count": null,
+            "text": ""
+          },
+          "reminders": [{ "type": "Before", "minutes": 0 }],
+          "done": false,
+          "labels": [],
+          "priority": 0,
+          "flagged": false,
+          "comments": []
+        },
+        {
+          "title": "Water the fern",
+          "notes": null,
+          "level": 0,
+          "plannedFor": "2026-11-07",
+          "deadline": null,
+          "repeat": {
+            "frequency": "Monthly",
+            "interval": 1,
+            "weekdays": [],
+            "monthDays": [7, 21],
+            "months": [],
+            "setPosition": null,
+            "fromCompletion": false,
+            "start": null,
+            "until": null,
+            "count": null,
+            "text": ""
+          },
+          "reminders": [],
+          "done": false,
+          "labels": [],
+          "priority": 0,
+          "flagged": false,
+          "comments": []
+        },
+        {
+          "title": "Old errand",
+          "notes": null,
+          "level": 0,
+          "plannedFor": "2026-10-01",
+          "deadline": null,
+          "repeat": null,
+          "reminders": [],
+          "done": true,
+          "labels": [],
+          "priority": 0,
+          "flagged": false,
+          "comments": []
+        }
+      ]
+    },
+    {
+      "name": "Shopping",
+      "leftOut": [],
+      "tasks": [
+        {
+          "title": "Coffee",
+          "notes": null,
+          "level": 0,
+          "plannedFor": null,
+          "deadline": null,
+          "repeat": null,
+          "reminders": [],
+          "done": false,
+          "labels": [],
+          "priority": 0,
+          "flagged": false,
+          "comments": []
+        }
+      ]
+    }
+  ]
+}

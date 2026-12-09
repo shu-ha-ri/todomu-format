@@ -1,0 +1,11 @@
+# Build settings for every cargo command run inside this repository, the
+# app build scripts included (they cd to the repository root first).
+
+[env]
+# libcrux (ML-KEM-768, docs/adr/0030) turns on its NEON code on every
+# aarch64 build and its AVX2 code on every x86_64 build, whatever features
+# are asked for. Only its portable code is what we rely on (the core calls
+# `mlkem768::portable` anyway), so keep the SIMD code out of the build.
+# `force`: a value already in the environment can't turn it back on.
+LIBCRUX_DISABLE_SIMD128 = { value = "1", force = true }
+LIBCRUX_DISABLE_SIMD256 = { value = "1", force = true }

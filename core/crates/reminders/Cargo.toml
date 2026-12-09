@@ -1,0 +1,22 @@
+[package]
+name = "todomu-reminders"
+description = "The deterministic reminder planner: when each reminder fires, from local data only."
+# The library's own version, following semver (issue #120).
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+keywords = ["todo", "reminders", "tasks"]
+categories = ["date-and-time"]
+
+[dependencies]
+todomu-model.workspace = true
+chrono.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

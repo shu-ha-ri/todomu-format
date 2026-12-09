@@ -1,0 +1,15 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 2b56145586f3b04a8052d673595e1f2fcd73575e9b074b0eaa32c20b905b63b0 # shrinks to r = Recurrence { rule: Monthly { interval: 6, day: Day(24) }, start: 2024-02-01, anchor: FromSchedule, on_missed: SkipToNext, ends: Some(Count(9)) }, offset = 1485
+cc 0179c7839de234530c579d29785d0df1301e7f6cc13dfa6ac96380ab4d03eecd # shrinks to r = Recurrence { rule: Monthly { interval: 4, day: Day(1) }, start: 2028-03-01, anchor: FromSchedule, on_missed: SkipToNext, ends: Some(Count(15)) }, after_offset = 0, count = 15
+cc eccd68ccfa83e08c164ee58d3954f97712c3d23d18d128017610a5026e7e174c # shrinks to mut r = Recurrence { rule: Monthly { interval: 3, day: Nth { n: 1, weekday: Tue } }, start: 2023-06-06, anchor: FromSchedule, on_missed: SkipToNext, ends: Some(Count(13)) }, current_offset = 0, completed_delta = 0
+cc 498307071428610acefd690f42b54b5e13632c87d54b3804d8f352807ecb9049 # shrinks to rule = Monthly { interval: 1, day: Nth { n: 1, weekday: Mon } }, start = 1900-01-01, after = 2000-01-01, count = 1
+cc 547144778a8f80050f3525b0850aa79b746c43521902e0e99ed795fef80fde14 # shrinks to r = Recurrence { rule: Yearly { interval: 1, month: 1, day: Nth { n: 1, weekday: Mon } }, start: 2020-01-01, anchor: FromSchedule, on_missed: SkipToNext, ends: None }, after_offset = 0, count = 1
+cc bd7f11145827863ddd1f5fad1dc356829e799eea6ac450c776a298e2537ff818 # shrinks to r = Recurrence { rule: Yearly { interval: 1, month: 1, day: Nth { n: 1, weekday: Mon } }, start: 2020-01-01, anchor: FromSchedule, on_missed: SkipToNext, ends: None }, offset = 0
+cc a43d659fdfe7a74d53ef5aac99118ef29993dc1285b3a5eb31beb9c3a4d166f8 # shrinks to r = Recurrence { rule: Monthly { interval: 1, day: Nth { n: 1, weekday: Mon } }, start: 2020-01-01, anchor: FromSchedule, on_missed: SkipToNext, ends: None }, after_offset = 0, count = 1
+cc 6a8004669ebdd820e032be343e4cb1225d38a61ddba45cd688ceda83cf976065 # shrinks to r = Recurrence { rule: Yearly { interval: 1, month: 1, day: Nth { n: 2, weekday: Wed } }, start: 2022-01-13, anchor: FromSchedule, on_missed: SkipToNext, ends: Some(Count(7)) }, after_offset = 0, count = 7
+cc c7fc6314b4bdeb49772a5b04a33981e2e0ee62da7fa60bf90076f173a223e628 # shrinks to r = Recurrence { rule: Yearly { interval: 3, month: 1, day: Nth { n: 1, weekday: Fri } }, start: 2021-01-02, anchor: FromSchedule, on_missed: SkipToNext, ends: None }, offset = -367

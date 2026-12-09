@@ -1,0 +1,41 @@
+[package]
+name = "todomu-sync"
+description = "Op log, per-field last-writer-wins replica, local commands, and an in-memory relay."
+# The library's own version, following semver (issue #120).
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+keywords = ["crdt", "sync", "lww", "todo", "e2ee"]
+categories = ["data-structures"]
+
+[dependencies]
+todomu-model.workspace = true
+todomu-crypto.workspace = true
+todomu-protocol.workspace = true
+postcard.workspace = true
+serde.workspace = true
+sha2.workspace = true
+chrono.workspace = true
+thiserror.workspace = true
+getrandom.workspace = true
+zeroize.workspace = true
+minicbor = { version = "2", features = ["alloc"] }
+
+[features]
+# Test only (the simulator): a device can read and write as an app from
+# before docs/adr/0023. See `Workspace::set_old_reader`.
+old-reader = []
+# Test only (the simulator): a device can write ops its role doesn't
+# allow, to check that the log refuses them. See
+# `Workspace::forge_task_write` and `Workspace::forge_write`.
+forge = []
+
+[dev-dependencies]
+proptest.workspace = true
+chrono-tz.workspace = true
+
+[lints]
+workspace = true

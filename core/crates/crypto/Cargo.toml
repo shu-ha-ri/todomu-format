@@ -1,0 +1,35 @@
+[package]
+name = "todomu-crypto"
+description = "End-to-end encryption: identities, list keys, AEAD, key wrapping and share links."
+# The library's own version, following semver (issue #120).
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+keywords = ["e2ee", "encryption", "x25519", "ed25519", "ml-kem"]
+categories = ["cryptography"]
+
+[dependencies]
+todomu-model.workspace = true
+chacha20poly1305.workspace = true
+x25519-dalek.workspace = true
+ed25519-dalek.workspace = true
+hkdf.workspace = true
+hmac.workspace = true
+sha2.workspace = true
+zeroize.workspace = true
+base64.workspace = true
+bip39.workspace = true
+libcrux-ml-kem.workspace = true
+getrandom.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

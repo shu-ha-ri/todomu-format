@@ -1,0 +1,28 @@
+{
+  "name": "todomu-reader",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT OR Apache-2.0",
+  "description": "An independent reader of the Todomu format, built from docs/spec alone (#121).",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "check": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.src.json",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "cli": "node cli/todomu.ts",
+    "e2e": "scripts/e2e.sh"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "@noble/ciphers": "^2.5.0",
+    "@noble/curves": "^2.5.0",
+    "@noble/hashes": "^2.5.0",
+    "@noble/post-quantum": "^0.8.0",
+    "@scure/bip39": "^2.4.0"
+  }
+}

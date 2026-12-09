@@ -1,0 +1,55 @@
+[package]
+name = "todomu-client"
+description = "The app-facing API that the Swift, Kotlin and web bindings wrap: string ids, ISO dates, plain records, one error type."
+# The library's own version, following semver (issue #120).
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+keywords = ["todo", "tasks", "sync", "e2ee", "sans-io"]
+categories = ["api-bindings"]
+
+[dependencies]
+todomu-model.workspace = true
+todomu-reminders.workspace = true
+todomu-crypto.workspace = true
+todomu-sync.workspace = true
+todomu-protocol.workspace = true
+todomu-store.workspace = true
+chrono.workspace = true
+serde.workspace = true
+postcard.workspace = true
+zeroize.workspace = true
+thiserror.workspace = true
+uuid.workspace = true
+getrandom.workspace = true
+base64.workspace = true
+# Imports (docs/adr/0041): PKCE for the Microsoft sign-in, Graph's JSON
+# answers, and Todoist's backup zips (inflate only, pure Rust).
+sha2.workspace = true
+serde_json = "1"
+miniz_oxide = { version = "0.9", default-features = false, features = ["with-alloc"] }
+# Search (docs/adr/0049): the Snowball stemmers for German and English.
+rust-stemmers = "=1.2.0"
+tsify = { workspace = true, optional = true }
+wasm-bindgen = { workspace = true, optional = true }
+# Only todomu-ffi turns this on (the `uniffi` feature): the records derive
+# the UniFFI traits and the `ffi` module exports the calls, so the Swift
+# and Kotlin bindings need no second copy. The web build never sees it.
+uniffi = { workspace = true, optional = true }
+
+[features]
+# Derives the records' TypeScript declarations. Only todomu-wasm turns it on.
+ts = ["dep:tsify", "dep:wasm-bindgen"]
+# Makes this crate the UniFFI component of the Swift and Kotlin apps.
+# Only todomu-ffi turns it on.
+uniffi = ["dep:uniffi"]
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+# The reference relay the tests sync with. Not in the library's own repo
+# (scripts/format-repo.sh), which leaves out the tests that need it.

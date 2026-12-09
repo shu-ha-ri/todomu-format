@@ -1,0 +1,15 @@
+TYPE,CONTENT,DESCRIPTION,PRIORITY,INDENT,AUTHOR,RESPONSIBLE,DATE,DATE_LANG,TIMEZONE,DURATION,DURATION_UNIT,DEADLINE,DEADLINE_LANG
+meta,view_style=list,,,,,,,,,,,,
+task,Buy milk @errands,"Oat, not soy.
+Two cartons.",1,1,Sam (1001),,tomorrow at 9am,en,Europe/Berlin,,None,,
+task,Oat milk,,4,2,Sam (1001),,,en,Europe/Berlin,,None,,
+task,Barista edition,,4,3,Sam (1001),,,en,Europe/Berlin,,None,,
+note,The blue one,,,,Sam (1001),,,,,,,,
+,,,,,,,,,,,,,
+section,Weekly,,,,,,,,,,,,
+task,Water the plants,,4,1,Sam (1001),,every monday at 8:00,en,Europe/Berlin,,None,,
+task,Pay rent,,2,1,Sam (1001),,every 1st,en,Europe/Berlin,,None,2026-12-15,en
+task,Clean filters,,3,1,Sam (1001),,every 2nd and 4th tuesday,en,Europe/Berlin,,None,,
+task,Check mail,,4,1,Sam (1001),,every 3 hours,en,Europe/Berlin,,None,,
+task,Call Anna,,4,1,Sam (1001),,Nov 20,en,Europe/Berlin,,None,,
+task,Fix bike,,4,1,Sam (1001),,übermorgen,de,Europe/Berlin,,None,,

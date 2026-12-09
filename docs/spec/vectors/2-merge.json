@@ -1,0 +1,1681 @@
+{
+  "format": 1,
+  "section": "2-merge.md",
+  "title": "IDs, clocks and merging",
+  "vectors": [
+    {
+      "name": "hlc-order-wall-counter-device",
+      "description": "Clocks sort by wall time, then counter, then device id as bytes: the spec's example, given shuffled.",
+      "spec": "2-merge.md#221-parts-and-order",
+      "kind": "hlc-order",
+      "input": {
+        "clocks": [
+          {
+            "counter": 0,
+            "device": "01000000000040008000000000000000",
+            "wall_ms": 1001
+          },
+          {
+            "counter": 0,
+            "device": "02000000000040008000000000000000",
+            "wall_ms": 1000
+          },
+          {
+            "counter": 1,
+            "device": "01000000000040008000000000000000",
+            "wall_ms": 1000
+          },
+          {
+            "counter": 0,
+            "device": "01000000000040008000000000000000",
+            "wall_ms": 1000
+          }
+        ]
+      },
+      "expect": {
+        "sorted": [
+          {
+            "counter": 0,
+            "device": "01000000000040008000000000000000",
+            "wall_ms": 1000
+          },
+          {
+            "counter": 0,
+            "device": "02000000000040008000000000000000",
+            "wall_ms": 1000
+          },
+          {
+            "counter": 1,
+            "device": "01000000000040008000000000000000",
+            "wall_ms": 1000
+          },
+          {
+            "counter": 0,
+            "device": "01000000000040008000000000000000",
+            "wall_ms": 1001
+          }
+        ]
+      }
+    },
+    {
+      "name": "hlc-send-new-device",
+      "description": "A new device starts from (0, 0, own id); its first clock is its physical time with counter 0.",
+      "spec": "2-merge.md#222-issuing-a-clock-send",
+      "kind": "hlc-send",
+      "input": {
+        "last": {
+          "counter": 0,
+          "device": "01000000000040008000000000000000",
+          "wall_ms": 0
+        },
+        "physical_ms": 1793782800000
+      },
+      "expect": {
+        "hlc": {
+          "counter": 0,
+          "device": "01000000000040008000000000000000",
+          "wall_ms": 1793782800000
+        }
+      }
+    },
+    {
+      "name": "hlc-send-physical-clock-behind",
+      "description": "When the physical clock is behind `last` (it went back, or `last` came from another device), the wall time stays and the counter goes up.",
+      "spec": "2-merge.md#222-issuing-a-clock-send",
+      "kind": "hlc-send",
+      "input": {
+        "last": {
+          "counter": 3,
+          "device": "01000000000040008000000000000000",
+          "wall_ms": 1793782805000
+        },
+        "physical_ms": 1793782800000
+      },
+      "expect": {
+        "hlc": {
+          "counter": 4,
+          "device": "01000000000040008000000000000000",
+          "wall_ms": 1793782805000
+        }
+      }
+    },
+    {
+      "name": "hlc-send-counter-overflow",
+      "description": "A counter that would pass u32::MAX takes the next millisecond with counter 0.",
+      "spec": "2-merge.md#222-issuing-a-clock-send",
+      "kind": "hlc-send",
+      "input": {
+        "last": {
+          "counter": 4294967295,
+          "device": "01000000000040008000000000000000",
+          "wall_ms": 1793782800000
+        },
+        "physical_ms": 1793782800000
+      },
+      "expect": {
+        "hlc": {
+          "counter": 0,
+          "device": "01000000000040008000000000000000",
+          "wall_ms": 1793782800001
+        }
+      }
+    },
+    {
+      "name": "hlc-receive-pulls-forward",
+      "description": "A remote clock ahead of `last` (within 24 h) becomes `last`, with the device's own id; the next clock issued sorts after the remote one.",
+      "spec": "2-merge.md#223-observing-a-clock-receive",
+      "kind": "hlc-receive",
+      "input": {
+        "last": {
+          "counter": 2,
+          "device": "01000000000040008000000000000000",
+          "wall_ms": 1793782800000
+        },
+        "physical_ms": 1793782800000,
+        "remote": {
+          "counter": 7,
+          "device": "02000000000040008000000000000000",
+          "wall_ms": 1793782860000
+        }
+      },
+      "expect": {
+        "last": {
+          "counter": 7,
+          "device": "01000000000040008000000000000000",
+          "wall_ms": 1793782860000
+        },
+        "next": {
+          "counter": 8,
+          "device": "01000000000040008000000000000000",
+          "wall_ms": 1793782860000
+        },
+        "observed": true
+      }
+    },
+    {
+      "name": "hlc-receive-exactly-24-h-ahead",
+      "description": "A remote clock exactly 24 h (86 400 000 ms) ahead of physical time is still observed.",
+      "spec": "2-merge.md#223-observing-a-clock-receive",
+      "kind": "hlc-receive",
+      "input": {
+        "last": {
+          "counter": 0,
+          "device": "01000000000040008000000000000000",
+          "wall_ms": 1793782800000
+        },
+        "physical_ms": 1793782800000,
+        "remote": {
+          "counter": 0,
+          "device": "02000000000040008000000000000000",
+          "wall_ms": 1793869200000
+        }
+      },
+      "expect": {
+        "last": {
+          "counter": 0,
+          "device": "01000000000040008000000000000000",
+          "wall_ms": 1793869200000
+        },
+        "next": {
+          "counter": 1,
+          "device": "01000000000040008000000000000000",
+          "wall_ms": 1793869200000
+        },
+        "observed": true
+      }
+    },
+    {
+      "name": "hlc-receive-more-than-24-h-ahead",
+      "description": "A remote clock 1 ms more than 24 h ahead is not observed: `last` stays, so the next clock comes from `last` and physical time.",
+      "spec": "2-merge.md#223-observing-a-clock-receive",
+      "kind": "hlc-receive",
+      "input": {
+        "last": {
+          "counter": 4,
+          "device": "01000000000040008000000000000000",
+          "wall_ms": 1793782800000
+        },
+        "physical_ms": 1793782800000,
+        "remote": {
+          "counter": 0,
+          "device": "02000000000040008000000000000000",
+          "wall_ms": 1793869200001
+        }
+      },
+      "expect": {
+        "last": {
+          "counter": 4,
+          "device": "01000000000040008000000000000000",
+          "wall_ms": 1793782800000
+        },
+        "next": {
+          "counter": 5,
+          "device": "01000000000040008000000000000000",
+          "wall_ms": 1793782800000
+        },
+        "observed": false
+      }
+    },
+    {
+      "name": "hlc-receive-device-plays-no-part",
+      "description": "A remote clock with the same wall time and counter as `last` changes nothing, whatever its device id.",
+      "spec": "2-merge.md#223-observing-a-clock-receive",
+      "kind": "hlc-receive",
+      "input": {
+        "last": {
+          "counter": 9,
+          "device": "01000000000040008000000000000000",
+          "wall_ms": 1793782800000
+        },
+        "physical_ms": 1793782800000,
+        "remote": {
+          "counter": 9,
+          "device": "02000000000040008000000000000000",
+          "wall_ms": 1793782800000
+        }
+      },
+      "expect": {
+        "last": {
+          "counter": 9,
+          "device": "01000000000040008000000000000000",
+          "wall_ms": 1793782800000
+        },
+        "next": {
+          "counter": 10,
+          "device": "01000000000040008000000000000000",
+          "wall_ms": 1793782800000
+        },
+        "observed": true
+      }
+    },
+    {
+      "name": "hlc-cap-spec-example",
+      "description": "An op received in hour 491 000 (2026-01-05 08:00 UTC) can claim at most 09:10 UTC: only `wall_ms` is capped, counter and device stay.",
+      "spec": "2-merge.md#224-the-receive-cap-field-pinning",
+      "kind": "hlc-cap",
+      "input": {
+        "hlc": {
+          "counter": 3,
+          "device": "02000000000040008000000000000000",
+          "wall_ms": 1770192000000
+        },
+        "hour": 491000
+      },
+      "expect": {
+        "hlc": {
+          "counter": 3,
+          "device": "02000000000040008000000000000000",
+          "wall_ms": 1767604200000
+        }
+      }
+    },
+    {
+      "name": "merge-last-writer-wins-per-field",
+      "description": "Per field the larger clock wins: the newer title replaces the one written with the notes, and the notes stay. Two flags at the same wall time and counter go by device id.",
+      "spec": "2-merge.md#23-the-merge-rule",
+      "kind": "merge",
+      "input": {
+        "list": "a1a1a1a1a1a141a1a1a1a1a1a1a1a1a1",
+        "ops": [
+          "02a300831b000001a1a5c95e8000500100000000004000800000000000000001000481820064486f6d65",
+          "02a400831b000001a1a5c95e8100500100000000004000800000000000000001020250010101010101410181010101010101010481820068427579206d696c6b",
+          "02a400831b000001a1a5c95e8a0050010000000000400080000000000000000103025001010101010141018101010101010101048282006c427579206f6174206d696c6b82016f7468652062617269737461206f6e65",
+          "02a400831b000001a1a5c95e940050020000000000400080000000000000000103025001010101010141018101010101010101048182006d427579206d696c6b2c2032206c",
+          "02a400831b000001a1a5c95e9e00500100000000004000800000000000000001030250010101010101410181010101010101010481820ff5",
+          "02a400831b000001a1a5c95e9e00500200000000004000800000000000000001030250010101010101410181010101010101010481820ff4"
+        ]
+      },
+      "expect": {
+        "tasks": [
+          {
+            "flagged": false,
+            "id": "01010101010141018101010101010101",
+            "last_touched": {
+              "counter": 0,
+              "device": "02000000000040008000000000000000",
+              "wall_ms": 1793782800030
+            },
+            "notes": "the barista one",
+            "title": "Buy milk, 2 l"
+          }
+        ]
+      }
+    },
+    {
+      "name": "merge-equal-clocks-in-one-op",
+      "description": "Two writes to one field inside one op share its clock: the later field wins.",
+      "spec": "2-merge.md#225-equal-clocks",
+      "kind": "merge",
+      "input": {
+        "list": "a1a1a1a1a1a141a1a1a1a1a1a1a1a1a1",
+        "ops": [
+          "02a300831b000001a1a5c95e8000500100000000004000800000000000000001000481820064486f6d65",
+          "02a400831b000001a1a5c95e810050010000000000400080000000000000000102025001010101010141018101010101010101048282006566697273748200667365636f6e64"
+        ]
+      },
+      "expect": {
+        "tasks": [
+          {
+            "id": "01010101010141018101010101010101",
+            "title": "second"
+          }
+        ]
+      }
+    },
+    {
+      "name": "merge-equal-clocks-after-cap-go-by-log-order",
+      "description": "Two ops of one device with counter 0, made 3 and 4 hours ahead and received in one hour: capped, their clocks are equal, and the one later in the log (`second`) wins. Only in this order.",
+      "spec": "2-merge.md#225-equal-clocks",
+      "kind": "merge",
+      "input": {
+        "hours": [
+          498273,
+          498273,
+          498273,
+          498273
+        ],
+        "list": "a1a1a1a1a1a141a1a1a1a1a1a1a1a1a1",
+        "log_order": true,
+        "ops": [
+          "02a300831b000001a1a5c95e8000500100000000004000800000000000000001000481820064486f6d65",
+          "02a400831b000001a1a5c95e81005001000000000040008000000000000000010202500101010101014101810101010101010104818200644d696c6b",
+          "02a400831b000001a1a66e2a00005002000000000040008000000000000000010302500101010101014101810101010101010104818200656669727374",
+          "02a400831b000001a1a6a51880005002000000000040008000000000000000010302500101010101014101810101010101010104818200667365636f6e64"
+        ]
+      },
+      "expect": {
+        "tasks": [
+          {
+            "id": "01010101010141018101010101010101",
+            "last_touched": {
+              "counter": 0,
+              "device": "02000000000040008000000000000000",
+              "wall_ms": 1793787000000
+            },
+            "title": "second"
+          }
+        ]
+      }
+    },
+    {
+      "name": "merge-equal-clocks-after-cap-reversed",
+      "description": "The same two ops the other way round in the log: now `first` is the later one and wins.",
+      "spec": "2-merge.md#225-equal-clocks",
+      "kind": "merge",
+      "input": {
+        "hours": [
+          498273,
+          498273,
+          498273,
+          498273
+        ],
+        "list": "a1a1a1a1a1a141a1a1a1a1a1a1a1a1a1",
+        "log_order": true,
+        "ops": [
+          "02a300831b000001a1a5c95e8000500100000000004000800000000000000001000481820064486f6d65",
+          "02a400831b000001a1a5c95e81005001000000000040008000000000000000010202500101010101014101810101010101010104818200644d696c6b",
+          "02a400831b000001a1a6a51880005002000000000040008000000000000000010302500101010101014101810101010101010104818200667365636f6e64",
+          "02a400831b000001a1a66e2a00005002000000000040008000000000000000010302500101010101014101810101010101010104818200656669727374"
+        ]
+      },
+      "expect": {
+        "tasks": [
+          {
+            "id": "01010101010141018101010101010101",
+            "last_touched": {
+              "counter": 0,
+              "device": "02000000000040008000000000000000",
+              "wall_ms": 1793787000000
+            },
+            "title": "first"
+          }
+        ]
+      }
+    },
+    {
+      "name": "merge-cap-far-future-clock",
+      "description": "A create claiming a clock 30 days ahead, received now, is capped to the end of this hour plus 10 minutes: its creation time is capped, and an honest edit two hours later wins the title. The clock inside its `Done` state is a value and stays as written.",
+      "spec": "2-merge.md#224-the-receive-cap-field-pinning",
+      "kind": "merge",
+      "input": {
+        "hours": [
+          498273,
+          498273,
+          498275
+        ],
+        "list": "a1a1a1a1a1a141a1a1a1a1a1a1a1a1a1",
+        "ops": [
+          "02a300831b000001a1a5c95e8000500100000000004000800000000000000001000481820064486f6d65",
+          "02a400831b000001a2404826800050020000000000400080000000000000000102025001010101010141018101010101010101048282006b426f622773207469746c6582038201831b000001a240482680005002000000000040008000000000000000",
+          "02a400831b000001a1a6373b800050010000000000400080000000000000000103025001010101010141018101010101010101048182006d416c6963652773207469746c65"
+        ]
+      },
+      "expect": {
+        "tasks": [
+          {
+            "created_at": {
+              "counter": 0,
+              "device": "02000000000040008000000000000000",
+              "wall_ms": 1793787000000
+            },
+            "id": "01010101010141018101010101010101",
+            "last_touched": {
+              "counter": 0,
+              "device": "01000000000040008000000000000000",
+              "wall_ms": 1793790000000
+            },
+            "state": {
+              "done": {
+                "counter": 0,
+                "device": "02000000000040008000000000000000",
+                "wall_ms": 1796374800000
+              }
+            },
+            "title": "Alice's title"
+          }
+        ]
+      }
+    },
+    {
+      "name": "merge-earliest-create-sets-identity",
+      "description": "Two creates for one task: the earliest gives its creation clock and the parent it is born under; the fields of both are ordinary writes, so the later title wins.",
+      "spec": "2-merge.md#231-records",
+      "kind": "merge",
+      "input": {
+        "list": "a1a1a1a1a1a141a1a1a1a1a1a1a1a1a1",
+        "ops": [
+          "02a300831b000001a1a5c95e8000500100000000004000800000000000000001000481820064486f6d65",
+          "02a400831b000001a1a5c95e810050010000000000400080000000000000000102025001010101010141018101010101010101048182006454726970",
+          "02a400831b000001a1a5c95e82005001000000000040008000000000000000010202500202020202024202820202020202020204818200644d6f7665",
+          "02a500831b000001a1a5c95e940050010000000000400080000000000000000102025003030303030343038303030303030303035001010101010141018101010101010101048182006b6c61746520637265617465",
+          "02a500831b000001a1a5c95e8a0050020000000000400080000000000000000102025003030303030343038303030303030303035002020202020242028202020202020202048182006c6561726c7920637265617465"
+        ]
+      },
+      "expect": {
+        "tasks": [
+          {
+            "created_at": {
+              "counter": 0,
+              "device": "01000000000040008000000000000000",
+              "wall_ms": 1793782800001
+            },
+            "id": "01010101010141018101010101010101",
+            "parent": null,
+            "title": "Trip"
+          },
+          {
+            "created_at": {
+              "counter": 0,
+              "device": "01000000000040008000000000000000",
+              "wall_ms": 1793782800002
+            },
+            "id": "02020202020242028202020202020202",
+            "parent": null,
+            "title": "Move"
+          },
+          {
+            "created_at": {
+              "counter": 0,
+              "device": "02000000000040008000000000000000",
+              "wall_ms": 1793782800010
+            },
+            "id": "03030303030343038303030303030303",
+            "parent": "02020202020242028202020202020202",
+            "title": "late create"
+          }
+        ]
+      }
+    },
+    {
+      "name": "merge-updates-before-the-create",
+      "description": "An update merged before its create still counts once the create arrives; a task that only has updates is not shown.",
+      "spec": "2-merge.md#231-records",
+      "kind": "merge",
+      "input": {
+        "list": "a1a1a1a1a1a141a1a1a1a1a1a1a1a1a1",
+        "ops": [
+          "02a300831b000001a1a5c95e8000500100000000004000800000000000000001000481820064486f6d65",
+          "02a400831b000001a1a5c95e940050020000000000400080000000000000000103025001010101010141018101010101010101048182006c427579206f6174206d696c6b",
+          "02a400831b000001a1a5c95e950050020000000000400080000000000000000103025005050505050545058505050505050505048182006567686f7374",
+          "02a400831b000001a1a5c95e8a00500100000000004000800000000000000001020250010101010101410181010101010101010481820068427579206d696c6b"
+        ]
+      },
+      "expect": {
+        "tasks": [
+          {
+            "id": "01010101010141018101010101010101",
+            "title": "Buy oat milk"
+          }
+        ]
+      }
+    },
+    {
+      "name": "merge-delete-and-restore",
+      "description": "A delete is a write: a newer `Deleted(false)` brings task 1 back; task 2's restore is older than its delete, so it stays deleted.",
+      "spec": "2-merge.md#243-deletes-and-tombstones",
+      "kind": "merge",
+      "input": {
+        "list": "a1a1a1a1a1a141a1a1a1a1a1a1a1a1a1",
+        "ops": [
+          "02a300831b000001a1a5c95e8000500100000000004000800000000000000001000481820064486f6d65",
+          "02a400831b000001a1a5c95e8100500100000000004000800000000000000001020250010101010101410181010101010101010481820068726573746f726564",
+          "02a400831b000001a1a5c95e8a00500100000000004000800000000000000001030250010101010101410181010101010101010481820af5",
+          "02a400831b000001a1a5c95e9400500200000000004000800000000000000001030250010101010101410181010101010101010481820af4",
+          "02a400831b000001a1a5c95e820050010000000000400080000000000000000102025002020202020242028202020202020202048182006764656c65746564",
+          "02a400831b000001a1a5c95e8a00500200000000004000800000000000000001030250020202020202420282020202020202020481820af4",
+          "02a400831b000001a1a5c95e9400500100000000004000800000000000000001030250020202020202420282020202020202020481820af5"
+        ]
+      },
+      "expect": {
+        "tasks": [
+          {
+            "id": "01010101010141018101010101010101",
+            "title": "restored"
+          }
+        ]
+      }
+    },
+    {
+      "name": "merge-comments-first-write-and-final-delete",
+      "description": "Comment 1's time is its first write and its text the newest; comment 2 was deleted, and a later write doesn't bring it back; comment 3's text isn't trimmed, so its write is ignored. Shown by written clock.",
+      "spec": "2-merge.md#244-comments",
+      "kind": "merge",
+      "input": {
+        "list": "a1a1a1a1a1a141a1a1a1a1a1a1a1a1a1",
+        "ops": [
+          "02a300831b000001a1a5c95e8000500100000000004000800000000000000001000481820064486f6d65",
+          "02a400831b000001a1a5c95e810050010000000000400080000000000000000102025001010101010141018101010101010101048182006454726970",
+          "02a400831b000001a1a5c95e8a00500100000000004000800000000000000001030250010101010101410181010101010101010481831050010101010101410181010101010101018282005820a2bc0d50a94a7847fbae466ccc76f27f96fbacdb908b55634e2bf40fcff9026c624869",
+          "02a400831b000001a1a5c95e9400500100000000004000800000000000000001030250010101010101410181010101010101010481831050010101010101410181010101010101018282005820a2bc0d50a94a7847fbae466ccc76f27f96fbacdb908b55634e2bf40fcff9026c63486579",
+          "02a400831b000001a1a5c95e9e00500100000000004000800000000000000001030250010101010101410181010101010101010481831050010101010101410181010101010101018282005820a2bc0d50a94a7847fbae466ccc76f27f96fbacdb908b55634e2bf40fcff9026c66486920616c6c",
+          "02a400831b000001a1a5c95e8c00500200000000004000800000000000000001030250010101010101410181010101010101010481831050020202020202420282020202020202028282005820bbc7c0c0fd87cf26bee1a8da783e68996bfeda061b5b0cb5ed406db0249cf29a63427965",
+          "02a400831b000001a1a5c95e8f0050010000000000400080000000000000000103025001010101010141018101010101010101048183105002020202020242028202020202020202f6",
+          "02a400831b000001a1a5c95ea800500200000000004000800000000000000001030250010101010101410181010101010101010481831050020202020202420282020202020202028282005820bbc7c0c0fd87cf26bee1a8da783e68996bfeda061b5b0cb5ed406db0249cf29a654261636b3f",
+          "02a400831b000001a1a5c95e8b00500100000000004000800000000000000001030250010101010101410181010101010101010481831050030303030303430383030303030303038282005820a2bc0d50a94a7847fbae466ccc76f27f96fbacdb908b55634e2bf40fcff9026c682070616464656420",
+          "02a400831b000001a1a5c95e8500500200000000004000800000000000000001030250010101010101410181010101010101010481831050040404040404440484040404040404048282005820bbc7c0c0fd87cf26bee1a8da783e68996bfeda061b5b0cb5ed406db0249cf29a654669727374"
+        ]
+      },
+      "expect": {
+        "tasks": [
+          {
+            "comments": [
+              {
+                "edited": null,
+                "id": "04040404040444048404040404040404",
+                "text": "First",
+                "written": {
+                  "counter": 0,
+                  "device": "02000000000040008000000000000000",
+                  "wall_ms": 1793782800005
+                }
+              },
+              {
+                "edited": {
+                  "counter": 0,
+                  "device": "01000000000040008000000000000000",
+                  "wall_ms": 1793782800030
+                },
+                "id": "01010101010141018101010101010101",
+                "text": "Hi all",
+                "written": {
+                  "counter": 0,
+                  "device": "01000000000040008000000000000000",
+                  "wall_ms": 1793782800010
+                }
+              }
+            ],
+            "id": "01010101010141018101010101010101"
+          }
+        ]
+      }
+    },
+    {
+      "name": "merge-invalid-recurrence-reads-as-none",
+      "description": "A rule with interval 0 is read as no rule, and the occurrence as none while there is no valid rule. The register keeps its value: task 2's later valid rule shows the occurrence again.",
+      "spec": "2-merge.md#241-tasks",
+      "kind": "merge",
+      "input": {
+        "list": "a1a1a1a1a1a141a1a1a1a1a1a1a1a1a1",
+        "ops": [
+          "02a300831b000001a1a5c95e8000500100000000004000800000000000000001000481820064486f6d65",
+          "02a400831b000001a1a5c95e810050010000000000400080000000000000000102025001010101010141018101010101010101048482006c576174657220706c616e7473820482006a323032362d31312d30348206858200006a323032362d31312d30320000f682076a323032362d31312d3033",
+          "02a400831b000001a1a5c95e820050010000000000400080000000000000000102025002020202020242028202020202020202048482006c576174657220706c616e7473820482006a323032362d31312d30348206858200006a323032362d31312d30320000f682076a323032362d31312d3033",
+          "02a400831b000001a1a5c95e8a005002000000000040008000000000000000010302500202020202024202820202020202020204818206858200026a323032362d31312d30320000f6"
+        ]
+      },
+      "expect": {
+        "tasks": [
+          {
+            "id": "01010101010141018101010101010101",
+            "occurrence": null,
+            "planned_for": {
+              "Date": "2026-11-04"
+            },
+            "recurrence": null
+          },
+          {
+            "id": "02020202020242028202020202020202",
+            "occurrence": "2026-11-03",
+            "planned_for": {
+              "Date": "2026-11-04"
+            },
+            "recurrence": {
+              "anchor": "FromSchedule",
+              "ends": null,
+              "on_missed": "SkipToNext",
+              "rule": {
+                "Daily": {
+                  "interval": 2
+                }
+              },
+              "start": "2026-11-02"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "merge-list-fields",
+      "description": "A list's fields are registers each: the newer name wins, the icon write that isn't a valid id is ignored, colour and archived merge apart.",
+      "spec": "2-merge.md#245-lists",
+      "kind": "merge",
+      "input": {
+        "list": "a1a1a1a1a1a141a1a1a1a1a1a1a1a1a1",
+        "ops": [
+          "02a300831b000001a1a5c95e8000500100000000004000800000000000000001000482820064486f6d65820b6a686f7573652d646f6f72",
+          "02a300831b000001a1a5c95e8a00500200000000004000800000000000000001010481820065486f757365",
+          "02a300831b000001a1a5c95e9400500100000000004000800000000000000001010481820b6b4e6f7420416e2049636f6e",
+          "02a300831b000001a1a5c95e8f00500100000000004000800000000000000001010481820c64626c7565",
+          "02a300831b000001a1a5c95e85005002000000000040008000000000000000010104818202f5"
+        ]
+      },
+      "expect": {
+        "list": {
+          "archived": true,
+          "color": "blue",
+          "icon": "house-door",
+          "name": "House",
+          "shown": true
+        },
+        "tasks": []
+      }
+    },
+    {
+      "name": "merge-ops-version-is-the-largest",
+      "description": "Ops versions keep the largest version per user whatever the clock: a newer write of a smaller version changes nothing.",
+      "spec": "2-merge.md#245-lists",
+      "kind": "merge",
+      "input": {
+        "list": "a1a1a1a1a1a141a1a1a1a1a1a1a1a1a1",
+        "ops": [
+          "02a300831b000001a1a5c95e8000500100000000004000800000000000000001000481820064486f6d65",
+          "02a300831b000001a1a5c95e8a0050010000000000400080000000000000000101048183175820a2bc0d50a94a7847fbae466ccc76f27f96fbacdb908b55634e2bf40fcff9026c02",
+          "02a300831b000001a1a5c95e940050010000000000400080000000000000000101048183175820a2bc0d50a94a7847fbae466ccc76f27f96fbacdb908b55634e2bf40fcff9026c01",
+          "02a300831b000001a1a5c95e850050020000000000400080000000000000000101048183175820bbc7c0c0fd87cf26bee1a8da783e68996bfeda061b5b0cb5ed406db0249cf29a01"
+        ]
+      },
+      "expect": {
+        "list": {
+          "ops_versions": {
+            "a2bc0d50a94a7847fbae466ccc76f27f96fbacdb908b55634e2bf40fcff9026c": 2,
+            "bbc7c0c0fd87cf26bee1a8da783e68996bfeda061b5b0cb5ed406db0249cf29a": 1
+          }
+        },
+        "tasks": []
+      }
+    },
+    {
+      "name": "merge-kind-only-from-the-create",
+      "description": "Only the create op says what a list holds. The log refuses an update op that holds `Kind` (2.4.7); the reference's merge also ignores `Kind` in an update, so the list stays a task list.",
+      "spec": "2-merge.md#245-lists",
+      "kind": "merge",
+      "input": {
+        "list": "a1a1a1a1a1a141a1a1a1a1a1a1a1a1a1",
+        "ops": [
+          "02a300831b000001a1a5c95e8000500100000000004000800000000000000001000482820064486f6d6582181900",
+          "02a300831b000001a1a5c95e8a0050010000000000400080000000000000000101048182181901"
+        ]
+      },
+      "expect": {
+        "list": {
+          "kind": 0,
+          "shown": true
+        },
+        "tasks": []
+      }
+    },
+    {
+      "name": "merge-personal-list-fields",
+      "description": "In my personal list: a contact link takes the newest name but stays stopped once any write stopped it; of two declines with equal clocks (one op) the earlier stays; device ops keep the largest version. The list itself is not shown.",
+      "spec": "2-merge.md#245-lists",
+      "kind": "merge",
+      "input": {
+        "list": "a2a2a2a2a2a242a2a2a2a2a2a2a2a2a2",
+        "ops": [
+          "02a300831b000001a1a5c95e80005001000000000040008000000000000000010004818206f5",
+          "02a300831b000001a1a5c95e8a00500100000000004000800000000000000001010481830d505c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c83635075626a323032362d31312d3031f5",
+          "02a300831b000001a1a5c95e9400500200000000004000800000000000000001010481830d505c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c8368507562207175697a6a323032362d31312d3031f4",
+          "02a300831b000001a1a5c95e9900500200000000004000800000000000000001010481830e50b2b2b2b2b2b242b2b2b2b2b2b2b2b2b2825820bbc7c0c0fd87cf26bee1a8da783e68996bfeda061b5b0cb5ed406db0249cf29a07",
+          "02a300831b000001a1a5c95e9e00500100000000004000800000000000000001010482830e50b2b2b2b2b2b242b2b2b2b2b2b2b2b2b2825820bbc7c0c0fd87cf26bee1a8da783e68996bfeda061b5b0cb5ed406db0249cf29a04830e50b2b2b2b2b2b242b2b2b2b2b2b2b2b2b2825820bbc7c0c0fd87cf26bee1a8da783e68996bfeda061b5b0cb5ed406db0249cf29a09",
+          "02a300831b000001a1a5c95e8c00500100000000004000800000000000000001010481831818500100000000004000800000000000000002",
+          "02a300831b000001a1a5c95ea800500100000000004000800000000000000001010481831818500100000000004000800000000000000001"
+        ]
+      },
+      "expect": {
+        "list": {
+          "shown": false
+        },
+        "personal": {
+          "contact_links": {
+            "5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c": {
+              "name": "Pub quiz",
+              "stopped": true
+            }
+          },
+          "declined": {
+            "b2b2b2b2b2b242b2b2b2b2b2b2b2b2b2": 4
+          },
+          "device_ops": {
+            "01000000000040008000000000000000": 2
+          }
+        },
+        "tasks": []
+      }
+    },
+    {
+      "name": "parents-loop-oldest-link-ignored",
+      "description": "The spec's example: 1 under 2 at clock 10, 3 under 1 at 11, 2 under 3 at 12 make a loop; 1's link is the oldest and is ignored, so 3 is under 1 and 2 under 1 through 3.",
+      "spec": "2-merge.md#252-the-reading-rule",
+      "kind": "merge",
+      "input": {
+        "list": "a1a1a1a1a1a141a1a1a1a1a1a1a1a1a1",
+        "ops": [
+          "02a300831b000001a1a5c95e8000500100000000004000800000000000000001000481820064486f6d65",
+          "02a400831b000001a1a5c95e810050010000000000400080000000000000000102025001010101010141018101010101010101048182006131",
+          "02a400831b000001a1a5c95e820050010000000000400080000000000000000102025002020202020242028202020202020202048182006132",
+          "02a400831b000001a1a5c95e830050010000000000400080000000000000000102025003030303030343038303030303030303048182006133",
+          "02a400831b000001a1a5c95e8a00500100000000004000800000000000000001030250010101010101410181010101010101010482820b500202020202024202820202020202020282026156",
+          "02a400831b000001a1a5c95e8b00500200000000004000800000000000000001030250030303030303430383030303030303030482820b500101010101014101810101010101010182026156",
+          "02a400831b000001a1a5c95e8c00500100000000004000800000000000000001030250020202020202420282020202020202020482820b500303030303034303830303030303030382026156"
+        ]
+      },
+      "expect": {
+        "ignored_links": [
+          "01010101010141018101010101010101"
+        ],
+        "tasks": [
+          {
+            "id": "01010101010141018101010101010101",
+            "parent": null,
+            "via": null
+          },
+          {
+            "id": "02020202020242028202020202020202",
+            "parent": "01010101010141018101010101010101",
+            "via": "03030303030343038303030303030303"
+          },
+          {
+            "id": "03030303030343038303030303030303",
+            "parent": "01010101010141018101010101010101",
+            "via": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "parents-loop-equal-ages-ignore-the-smaller-id",
+      "description": "Two parent writes of one device, capped to equal clocks, make a loop of equal ages: the link on the smaller task id (1) is ignored, so 2 is under 1.",
+      "spec": "2-merge.md#252-the-reading-rule",
+      "kind": "merge",
+      "input": {
+        "hours": [
+          498273,
+          498273,
+          498273,
+          498273,
+          498273
+        ],
+        "list": "a1a1a1a1a1a141a1a1a1a1a1a1a1a1a1",
+        "ops": [
+          "02a300831b000001a1a5c95e8000500100000000004000800000000000000001000481820064486f6d65",
+          "02a400831b000001a1a5c95e810050010000000000400080000000000000000102025001010101010141018101010101010101048182006131",
+          "02a400831b000001a1a5c95e820050010000000000400080000000000000000102025002020202020242028202020202020202048182006132",
+          "02a400831b000001a1a66e2a0000500200000000004000800000000000000001030250020202020202420282020202020202020482820b500101010101014101810101010101010182026156",
+          "02a400831b000001a1a6a5188000500200000000004000800000000000000001030250010101010101410181010101010101010482820b500202020202024202820202020202020282026156"
+        ]
+      },
+      "expect": {
+        "ignored_links": [
+          "01010101010141018101010101010101"
+        ],
+        "tasks": [
+          {
+            "id": "01010101010141018101010101010101",
+            "parent": null,
+            "via": null
+          },
+          {
+            "id": "02020202020242028202020202020202",
+            "parent": "01010101010141018101010101010101",
+            "via": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "parents-self-unknown-and-cleared-links",
+      "description": "A link to itself is no link (1). Linked to a task never created here: gone if born so (2), top-level if moved there (3). `Parent(None)` overrides the born parent (4).",
+      "spec": "2-merge.md#252-the-reading-rule",
+      "kind": "merge",
+      "input": {
+        "list": "a1a1a1a1a1a141a1a1a1a1a1a1a1a1a1",
+        "ops": [
+          "02a300831b000001a1a5c95e8000500100000000004000800000000000000001000481820064486f6d65",
+          "02a400831b000001a1a5c95e810050010000000000400080000000000000000102025001010101010141018101010101010101048182006131",
+          "02a400831b000001a1a5c95e8a00500100000000004000800000000000000001030250010101010101410181010101010101010482820b500101010101014101810101010101010182026156",
+          "02a500831b000001a1a5c95e820050010000000000400080000000000000000102025002020202020242028202020202020202035009090909090949098909090909090909048182006132",
+          "02a400831b000001a1a5c95e830050010000000000400080000000000000000102025003030303030343038303030303030303048182006133",
+          "02a400831b000001a1a5c95e8b00500100000000004000800000000000000001030250030303030303430383030303030303030482820b500909090909094909890909090909090982026156",
+          "02a500831b000001a1a5c95e840050010000000000400080000000000000000102025004040404040444048404040404040404035001010101010141018101010101010101048182006134",
+          "02a400831b000001a1a5c95e8c00500200000000004000800000000000000001030250040404040404440484040404040404040482820bf682026157"
+        ]
+      },
+      "expect": {
+        "ignored_links": [],
+        "tasks": [
+          {
+            "id": "01010101010141018101010101010101",
+            "parent": null,
+            "via": null
+          },
+          {
+            "id": "03030303030343038303030303030303",
+            "parent": null,
+            "via": null
+          },
+          {
+            "id": "04040404040444048404040404040404",
+            "parent": null,
+            "via": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "parents-gone-with-a-deleted-parent",
+      "description": "Task 1 is deleted naming 2 and 4. Born under it (2) or named (4): gone. Moved under it and not named (3): top-level. Under a gone task: born there (5) gone, moved there (6) top-level, as 1's delete doesn't name it.",
+      "spec": "2-merge.md#252-the-reading-rule",
+      "kind": "merge",
+      "input": {
+        "list": "a1a1a1a1a1a141a1a1a1a1a1a1a1a1a1",
+        "ops": [
+          "02a300831b000001a1a5c95e8000500100000000004000800000000000000001000481820064486f6d65",
+          "02a400831b000001a1a5c95e810050010000000000400080000000000000000102025001010101010141018101010101010101048182006131",
+          "02a500831b000001a1a5c95e820050010000000000400080000000000000000102025002020202020242028202020202020202035001010101010141018101010101010101048182006132",
+          "02a400831b000001a1a5c95e830050010000000000400080000000000000000102025003030303030343038303030303030303048182006133",
+          "02a400831b000001a1a5c95e8a00500200000000004000800000000000000001030250030303030303430383030303030303030482820b500101010101014101810101010101010182026157",
+          "02a400831b000001a1a5c95e840050010000000000400080000000000000000102025004040404040444048404040404040404048182006134",
+          "02a400831b000001a1a5c95e8b00500200000000004000800000000000000001030250040404040404440484040404040404040482820b500101010101014101810101010101010182026158",
+          "02a500831b000001a1a5c95e850050010000000000400080000000000000000102025005050505050545058505050505050505035002020202020242028202020202020202048182006135",
+          "02a400831b000001a1a5c95e860050010000000000400080000000000000000102025006060606060646068606060606060606048182006136",
+          "02a400831b000001a1a5c95e8c00500200000000004000800000000000000001030250060606060606460686060606060606060482820b500202020202024202820202020202020282026157",
+          "02a400831b000001a1a5c95e9400500100000000004000800000000000000001030250010101010101410181010101010101010481820c8250020202020202420282020202020202025004040404040444048404040404040404",
+          "02a400831b000001a1a5c95e9500500100000000004000800000000000000001030250010101010101410181010101010101010481820af5"
+        ]
+      },
+      "expect": {
+        "ignored_links": [],
+        "tasks": [
+          {
+            "id": "03030303030343038303030303030303",
+            "parent": null,
+            "via": null
+          },
+          {
+            "id": "06060606060646068606060606060606",
+            "parent": null,
+            "via": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "parents-restore-brings-sub-tasks-back",
+      "description": "The same delete, then `Deleted(false)`: the sub-tasks were never written, so they are all back where they were.",
+      "spec": "2-merge.md#252-the-reading-rule",
+      "kind": "merge",
+      "input": {
+        "list": "a1a1a1a1a1a141a1a1a1a1a1a1a1a1a1",
+        "ops": [
+          "02a300831b000001a1a5c95e8000500100000000004000800000000000000001000481820064486f6d65",
+          "02a400831b000001a1a5c95e810050010000000000400080000000000000000102025001010101010141018101010101010101048182006131",
+          "02a500831b000001a1a5c95e820050010000000000400080000000000000000102025002020202020242028202020202020202035001010101010141018101010101010101048182006132",
+          "02a400831b000001a1a5c95e830050010000000000400080000000000000000102025003030303030343038303030303030303048182006133",
+          "02a400831b000001a1a5c95e8a00500200000000004000800000000000000001030250030303030303430383030303030303030482820b500101010101014101810101010101010182026157",
+          "02a400831b000001a1a5c95e840050010000000000400080000000000000000102025004040404040444048404040404040404048182006134",
+          "02a400831b000001a1a5c95e8b00500200000000004000800000000000000001030250040404040404440484040404040404040482820b500101010101014101810101010101010182026158",
+          "02a500831b000001a1a5c95e850050010000000000400080000000000000000102025005050505050545058505050505050505035002020202020242028202020202020202048182006135",
+          "02a400831b000001a1a5c95e860050010000000000400080000000000000000102025006060606060646068606060606060606048182006136",
+          "02a400831b000001a1a5c95e8c00500200000000004000800000000000000001030250060606060606460686060606060606060482820b500202020202024202820202020202020282026157",
+          "02a400831b000001a1a5c95e9400500100000000004000800000000000000001030250010101010101410181010101010101010481820c8250020202020202420282020202020202025004040404040444048404040404040404",
+          "02a400831b000001a1a5c95e9500500100000000004000800000000000000001030250010101010101410181010101010101010481820af5",
+          "02a400831b000001a1a5c95e9e00500100000000004000800000000000000001030250010101010101410181010101010101010481820af4"
+        ]
+      },
+      "expect": {
+        "ignored_links": [],
+        "tasks": [
+          {
+            "id": "01010101010141018101010101010101",
+            "parent": null,
+            "via": null
+          },
+          {
+            "id": "02020202020242028202020202020202",
+            "parent": "01010101010141018101010101010101",
+            "via": null
+          },
+          {
+            "id": "03030303030343038303030303030303",
+            "parent": "01010101010141018101010101010101",
+            "via": null
+          },
+          {
+            "id": "04040404040444048404040404040404",
+            "parent": "01010101010141018101010101010101",
+            "via": null
+          },
+          {
+            "id": "05050505050545058505050505050505",
+            "parent": "01010101010141018101010101010101",
+            "via": "02020202020242028202020202020202"
+          },
+          {
+            "id": "06060606060646068606060606060606",
+            "parent": "01010101010141018101010101010101",
+            "via": "02020202020242028202020202020202"
+          }
+        ]
+      }
+    },
+    {
+      "name": "sort-key-first",
+      "description": "No neighbours: `V`.",
+      "spec": "2-merge.md#261-fractional-indexes",
+      "kind": "sort-key-between",
+      "input": {
+        "lower": null,
+        "upper": null
+      },
+      "expect": {
+        "key": "V"
+      }
+    },
+    {
+      "name": "sort-key-append",
+      "description": "Only a lower key (append): skip the leading `z`s, add one to the next digit (missing counts as `0`).",
+      "spec": "2-merge.md#261-fractional-indexes",
+      "kind": "sort-key-between",
+      "input": {
+        "lower": "zz",
+        "upper": null
+      },
+      "expect": {
+        "key": "zz1"
+      }
+    },
+    {
+      "name": "sort-key-prepend",
+      "description": "Only an upper key: lower its first digit that isn't `0` by one.",
+      "spec": "2-merge.md#261-fractional-indexes",
+      "kind": "sort-key-between",
+      "input": {
+        "lower": null,
+        "upper": "V"
+      },
+      "expect": {
+        "key": "U"
+      }
+    },
+    {
+      "name": "sort-key-prepend-midpoint",
+      "description": "Only an upper key whose first non-zero digit is `1`: the midpoint.",
+      "spec": "2-merge.md#261-fractional-indexes",
+      "kind": "sort-key-between",
+      "input": {
+        "lower": null,
+        "upper": "1"
+      },
+      "expect": {
+        "key": "0V"
+      }
+    },
+    {
+      "name": "sort-key-midpoint",
+      "description": "Both neighbours: the midpoint of the two fractions.",
+      "spec": "2-merge.md#261-fractional-indexes",
+      "kind": "sort-key-between",
+      "input": {
+        "lower": "V",
+        "upper": "z"
+      },
+      "expect": {
+        "key": "k"
+      }
+    },
+    {
+      "name": "sort-key-midpoint-shortest",
+      "description": "Both neighbours: the midpoint as short as possible.",
+      "spec": "2-merge.md#261-fractional-indexes",
+      "kind": "sort-key-between",
+      "input": {
+        "lower": "1",
+        "upper": "2V"
+      },
+      "expect": {
+        "key": "2"
+      }
+    },
+    {
+      "name": "sort-key-midpoint-deeper",
+      "description": "Both neighbours, adjacent first digits and a one-digit upper key: keep the lower key's digits (`V`, `z`) while they leave no room, then the digit halfway to one (`V`).",
+      "spec": "2-merge.md#261-fractional-indexes",
+      "kind": "sort-key-between",
+      "input": {
+        "lower": "Vz",
+        "upper": "W"
+      },
+      "expect": {
+        "key": "VzV"
+      }
+    },
+    {
+      "name": "sort-key-equal-bounds",
+      "description": "Neighbours with the same key leave no room: an error, not a key.",
+      "spec": "2-merge.md#261-fractional-indexes",
+      "kind": "sort-key-between",
+      "input": {
+        "lower": "V",
+        "upper": "V"
+      },
+      "expect": {
+        "error": "bounds-not-ordered"
+      }
+    },
+    {
+      "name": "sort-key-jittered-between",
+      "description": "Between `V` and `W`, halved 16 times, keeping the upper half where bit i of the entropy is set.",
+      "spec": "2-merge.md#261-fractional-indexes",
+      "kind": "sort-key-jittered",
+      "input": {
+        "entropy": 42435,
+        "lower": "V",
+        "upper": "W"
+      },
+      "expect": {
+        "key": "VlvM"
+      }
+    },
+    {
+      "name": "sort-key-jittered-append",
+      "description": "At an open end the jitter starts from the next one-step slot (`W` to `X` after `V`).",
+      "spec": "2-merge.md#261-fractional-indexes",
+      "kind": "sort-key-jittered",
+      "input": {
+        "entropy": 1,
+        "lower": "V",
+        "upper": null
+      },
+      "expect": {
+        "key": "WV02"
+      }
+    },
+    {
+      "name": "sort-key-jittered-append-after-z",
+      "description": "Only a lower key ending in `z`s: the slot is `zz1` to `zz2`, each a one-step append from the last.",
+      "spec": "2-merge.md#261-fractional-indexes",
+      "kind": "sort-key-jittered",
+      "input": {
+        "entropy": 4660,
+        "lower": "zz",
+        "upper": null
+      },
+      "expect": {
+        "key": "zz1B4X"
+      }
+    },
+    {
+      "name": "sort-key-jittered-prepend",
+      "description": "Only an upper key: the slot below the one-step key under it (`T` to `U` before `V`).",
+      "spec": "2-merge.md#261-fractional-indexes",
+      "kind": "sort-key-jittered",
+      "input": {
+        "entropy": 32769,
+        "lower": null,
+        "upper": "V"
+      },
+      "expect": {
+        "key": "TV06"
+      }
+    },
+    {
+      "name": "sort-key-jittered-first",
+      "description": "No neighbours: the slot `U` to `V`, every bit set so the upper half each time.",
+      "spec": "2-merge.md#261-fractional-indexes",
+      "kind": "sort-key-jittered",
+      "input": {
+        "entropy": 65535,
+        "lower": null,
+        "upper": null
+      },
+      "expect": {
+        "key": "Uzzzl"
+      }
+    },
+    {
+      "name": "sort-key-valid-keys",
+      "description": "A valid key is 1 to 512 base-62 digits not ending in `0`: empty, a trailing `0`, other characters and 513 digits are not.",
+      "spec": "2-merge.md#261-fractional-indexes",
+      "kind": "sort-key-valid",
+      "input": {
+        "keys": [
+          "V",
+          "0V",
+          "zz1",
+          "",
+          "V0",
+          "V-",
+          "Vä",
+          "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+          "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+        ]
+      },
+      "expect": {
+        "valid": [
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "name": "complete-weekly-early",
+      "description": "The worked example, ticked early on Sun 1 Nov: the next Monday after 2 Nov, 9 Nov; the done sub-task reopens and moves 7 days.",
+      "spec": "2-merge.md#283-completing-a-recurring-task",
+      "kind": "recurrence-complete",
+      "input": {
+        "now": "2026-11-01T11:00:00Z",
+        "occurrence": "2026-11-02",
+        "planned_for": {
+          "Date": "2026-11-02"
+        },
+        "recurrence": {
+          "anchor": "FromSchedule",
+          "ends": null,
+          "on_missed": "SkipToNext",
+          "rule": {
+            "Weekly": {
+              "interval": 1,
+              "weekdays": [
+                "Mon"
+              ]
+            }
+          },
+          "start": "2026-11-02"
+        },
+        "subtask": {
+          "done": true,
+          "planned_for": {
+            "Date": "2026-11-03"
+          }
+        },
+        "tz": "Europe/Berlin"
+      },
+      "expect": {
+        "occurrence": "2026-11-09",
+        "planned_for": {
+          "Date": "2026-11-09"
+        },
+        "subtask": {
+          "planned_for": {
+            "Date": "2026-11-10"
+          },
+          "reset": true
+        }
+      }
+    },
+    {
+      "name": "complete-weekly-on-time",
+      "description": "The worked example, ticked on Mon 2 Nov: 9 Nov, sub-task to 10 Nov.",
+      "spec": "2-merge.md#283-completing-a-recurring-task",
+      "kind": "recurrence-complete",
+      "input": {
+        "now": "2026-11-02T11:00:00Z",
+        "occurrence": "2026-11-02",
+        "planned_for": {
+          "Date": "2026-11-02"
+        },
+        "recurrence": {
+          "anchor": "FromSchedule",
+          "ends": null,
+          "on_missed": "SkipToNext",
+          "rule": {
+            "Weekly": {
+              "interval": 1,
+              "weekdays": [
+                "Mon"
+              ]
+            }
+          },
+          "start": "2026-11-02"
+        },
+        "subtask": {
+          "done": true,
+          "planned_for": {
+            "Date": "2026-11-03"
+          }
+        },
+        "tz": "Europe/Berlin"
+      },
+      "expect": {
+        "occurrence": "2026-11-09",
+        "planned_for": {
+          "Date": "2026-11-09"
+        },
+        "subtask": {
+          "planned_for": {
+            "Date": "2026-11-10"
+          },
+          "reset": true
+        }
+      }
+    },
+    {
+      "name": "complete-weekly-late",
+      "description": "The worked example, ticked late on Wed 18 Nov: it counts as the occurrence it skipped to, 23 Nov, so it moves on to 30 Nov; the sub-task moves by the whole jump of 28 days, to 1 Dec.",
+      "spec": "2-merge.md#283-completing-a-recurring-task",
+      "kind": "recurrence-complete",
+      "input": {
+        "now": "2026-11-18T11:00:00Z",
+        "occurrence": "2026-11-02",
+        "planned_for": {
+          "Date": "2026-11-02"
+        },
+        "recurrence": {
+          "anchor": "FromSchedule",
+          "ends": null,
+          "on_missed": "SkipToNext",
+          "rule": {
+            "Weekly": {
+              "interval": 1,
+              "weekdays": [
+                "Mon"
+              ]
+            }
+          },
+          "start": "2026-11-02"
+        },
+        "subtask": {
+          "done": true,
+          "planned_for": {
+            "Date": "2026-11-03"
+          }
+        },
+        "tz": "Europe/Berlin"
+      },
+      "expect": {
+        "occurrence": "2026-11-30",
+        "planned_for": {
+          "Date": "2026-11-30"
+        },
+        "subtask": {
+          "planned_for": {
+            "Date": "2026-12-01"
+          },
+          "reset": true
+        }
+      }
+    },
+    {
+      "name": "complete-daily-very-late",
+      "description": "A daily 08:00 task from 1 Oct ticked on 4 Nov moves to tomorrow, 5 Nov, still at 08:00.",
+      "spec": "2-merge.md#283-completing-a-recurring-task",
+      "kind": "recurrence-complete",
+      "input": {
+        "now": "2026-11-04T11:00:00Z",
+        "occurrence": null,
+        "planned_for": {
+          "Floating": "2026-10-01T08:00:00"
+        },
+        "recurrence": {
+          "anchor": "FromSchedule",
+          "ends": null,
+          "on_missed": "SkipToNext",
+          "rule": {
+            "Daily": {
+              "interval": 1
+            }
+          },
+          "start": "2026-10-01"
+        },
+        "tz": "Europe/Berlin"
+      },
+      "expect": {
+        "occurrence": "2026-11-05",
+        "planned_for": {
+          "Floating": "2026-11-05T08:00:00"
+        }
+      }
+    },
+    {
+      "name": "complete-monthly-31st-in-february",
+      "description": "The 31st, monthly, ticked on 31 Jan: February is shorter, so 28 Feb.",
+      "spec": "2-merge.md#283-completing-a-recurring-task",
+      "kind": "recurrence-complete",
+      "input": {
+        "now": "2026-01-31T11:00:00Z",
+        "occurrence": "2026-01-31",
+        "planned_for": {
+          "Date": "2026-01-31"
+        },
+        "recurrence": {
+          "anchor": "FromSchedule",
+          "ends": null,
+          "on_missed": "SkipToNext",
+          "rule": {
+            "Monthly": {
+              "day": {
+                "Day": 31
+              },
+              "interval": 1
+            }
+          },
+          "start": "2026-01-31"
+        },
+        "tz": "Europe/Berlin"
+      },
+      "expect": {
+        "occurrence": "2026-02-28",
+        "planned_for": {
+          "Date": "2026-02-28"
+        }
+      }
+    },
+    {
+      "name": "complete-monthly-31st-after-february",
+      "description": "Ticked on 28 Feb, the 31st comes back in March: 31 Mar. The day comes from the rule, not from the clamped date.",
+      "spec": "2-merge.md#283-completing-a-recurring-task",
+      "kind": "recurrence-complete",
+      "input": {
+        "now": "2026-02-28T11:00:00Z",
+        "occurrence": "2026-02-28",
+        "planned_for": {
+          "Date": "2026-02-28"
+        },
+        "recurrence": {
+          "anchor": "FromSchedule",
+          "ends": null,
+          "on_missed": "SkipToNext",
+          "rule": {
+            "Monthly": {
+              "day": {
+                "Day": 31
+              },
+              "interval": 1
+            }
+          },
+          "start": "2026-01-31"
+        },
+        "tz": "Europe/Berlin"
+      },
+      "expect": {
+        "occurrence": "2026-03-31",
+        "planned_for": {
+          "Date": "2026-03-31"
+        }
+      }
+    },
+    {
+      "name": "complete-from-completion-monthly",
+      "description": "`FromCompletion` monthly, due 15 Jan, ticked late on 31 Jan: one month after the tick, kept to the month's last day, 28 Feb. The rule's day isn't used.",
+      "spec": "2-merge.md#283-completing-a-recurring-task",
+      "kind": "recurrence-complete",
+      "input": {
+        "now": "2026-01-31T11:00:00Z",
+        "occurrence": null,
+        "planned_for": {
+          "Date": "2026-01-15"
+        },
+        "recurrence": {
+          "anchor": "FromCompletion",
+          "ends": null,
+          "on_missed": "SkipToNext",
+          "rule": {
+            "Monthly": {
+              "day": {
+                "Day": 15
+              },
+              "interval": 1
+            }
+          },
+          "start": "2026-01-15"
+        },
+        "tz": "Europe/Berlin"
+      },
+      "expect": {
+        "occurrence": "2026-02-28",
+        "planned_for": {
+          "Date": "2026-02-28"
+        }
+      }
+    },
+    {
+      "name": "complete-until-ended",
+      "description": "Weekly on Monday until 8 Nov (inclusive): after 2 Nov there is no date, so the task is finished.",
+      "spec": "2-merge.md#283-completing-a-recurring-task",
+      "kind": "recurrence-complete",
+      "input": {
+        "now": "2026-11-02T11:00:00Z",
+        "occurrence": "2026-11-02",
+        "planned_for": {
+          "Date": "2026-11-02"
+        },
+        "recurrence": {
+          "anchor": "FromSchedule",
+          "ends": {
+            "Until": "2026-11-08"
+          },
+          "on_missed": "SkipToNext",
+          "rule": {
+            "Weekly": {
+              "interval": 1,
+              "weekdays": [
+                "Mon"
+              ]
+            }
+          },
+          "start": "2026-11-02"
+        },
+        "tz": "Europe/Berlin"
+      },
+      "expect": {
+        "finish": true
+      }
+    },
+    {
+      "name": "complete-count-ended",
+      "description": "Weekly on Monday, 2 times: ticking the second one (9 Nov) finishes the task.",
+      "spec": "2-merge.md#283-completing-a-recurring-task",
+      "kind": "recurrence-complete",
+      "input": {
+        "now": "2026-11-09T11:00:00Z",
+        "occurrence": "2026-11-09",
+        "planned_for": {
+          "Date": "2026-11-09"
+        },
+        "recurrence": {
+          "anchor": "FromSchedule",
+          "ends": {
+            "Count": 2
+          },
+          "on_missed": "SkipToNext",
+          "rule": {
+            "Weekly": {
+              "interval": 1,
+              "weekdays": [
+                "Mon"
+              ]
+            }
+          },
+          "start": "2026-11-02"
+        },
+        "tz": "Europe/Berlin"
+      },
+      "expect": {
+        "finish": true
+      }
+    },
+    {
+      "name": "complete-without-a-date",
+      "description": "A rule but no `planned_for`: the task is finished.",
+      "spec": "2-merge.md#283-completing-a-recurring-task",
+      "kind": "recurrence-complete",
+      "input": {
+        "now": "2026-11-02T11:00:00Z",
+        "occurrence": null,
+        "planned_for": null,
+        "recurrence": {
+          "anchor": "FromSchedule",
+          "ends": null,
+          "on_missed": "SkipToNext",
+          "rule": {
+            "Weekly": {
+              "interval": 1,
+              "weekdays": [
+                "Mon"
+              ]
+            }
+          },
+          "start": "2026-11-02"
+        },
+        "tz": "Europe/Berlin"
+      },
+      "expect": {
+        "finish": true
+      }
+    },
+    {
+      "name": "complete-zoned-far-from-its-zone",
+      "description": "Daily at 23:30 Berlin, due 2 Nov, ticked from Auckland at 11:30 on 3 Nov, which is 23:30 on 2 Nov in Berlin. Today is the date in the task's zone, 2 Nov, so the tick finishes 2 Nov and the task moves to 3 Nov 23:30 Berlin, as it would from Berlin. Counting the device's 3 Nov would skip it.",
+      "spec": "2-merge.md#283-completing-a-recurring-task",
+      "kind": "recurrence-complete",
+      "input": {
+        "now": "2026-11-02T22:30:00Z",
+        "occurrence": "2026-11-02",
+        "planned_for": {
+          "Zoned": {
+            "at": "2026-11-02T23:30:00",
+            "tz": "Europe/Berlin"
+          }
+        },
+        "recurrence": {
+          "anchor": "FromSchedule",
+          "ends": null,
+          "on_missed": "SkipToNext",
+          "rule": {
+            "Daily": {
+              "interval": 1
+            }
+          },
+          "start": "2026-11-02"
+        },
+        "tz": "Pacific/Auckland"
+      },
+      "expect": {
+        "occurrence": "2026-11-03",
+        "planned_for": {
+          "Zoned": {
+            "at": "2026-11-03T23:30:00",
+            "tz": "Europe/Berlin"
+          }
+        }
+      }
+    },
+    {
+      "name": "complete-zoned-west-of-its-zone",
+      "description": "Daily at 09:00 Berlin, due 2 Nov and not done, ticked from New York at 20:00 on 2 Nov, which is 02:00 on 3 Nov in Berlin. In Berlin 2 Nov is missed and the task shows on 3 Nov, so the tick finishes 3 Nov and the task moves to 4 Nov 09:00 Berlin. Counting the device's 2 Nov would move it to 3 Nov, where it already was.",
+      "spec": "2-merge.md#283-completing-a-recurring-task",
+      "kind": "recurrence-complete",
+      "input": {
+        "now": "2026-11-03T01:00:00Z",
+        "occurrence": "2026-11-02",
+        "planned_for": {
+          "Zoned": {
+            "at": "2026-11-02T09:00:00",
+            "tz": "Europe/Berlin"
+          }
+        },
+        "recurrence": {
+          "anchor": "FromSchedule",
+          "ends": null,
+          "on_missed": "SkipToNext",
+          "rule": {
+            "Daily": {
+              "interval": 1
+            }
+          },
+          "start": "2026-11-02"
+        },
+        "tz": "America/New_York"
+      },
+      "expect": {
+        "occurrence": "2026-11-04",
+        "planned_for": {
+          "Zoned": {
+            "at": "2026-11-04T09:00:00",
+            "tz": "Europe/Berlin"
+          }
+        }
+      }
+    },
+    {
+      "name": "when-spring-forward-gap",
+      "description": "02:30 on 29 March 2026 doesn't exist in Berlin: it moves forward by the gap, to 03:30 CEST (01:30 UTC).",
+      "spec": "2-merge.md#285-times-zones-and-daylight-saving",
+      "kind": "when-resolve",
+      "input": {
+        "tz": "Europe/Berlin",
+        "when": {
+          "Zoned": {
+            "at": "2026-03-29T02:30:00",
+            "tz": "Europe/Berlin"
+          }
+        }
+      },
+      "expect": {
+        "local_date": "2026-03-29",
+        "utc": "2026-03-29T01:30:00Z"
+      }
+    },
+    {
+      "name": "when-fall-back-overlap",
+      "description": "02:30 on 25 October 2026 happens twice in Berlin: the earlier, 02:30 CEST (00:30 UTC).",
+      "spec": "2-merge.md#285-times-zones-and-daylight-saving",
+      "kind": "when-resolve",
+      "input": {
+        "tz": "Europe/Berlin",
+        "when": {
+          "Zoned": {
+            "at": "2026-10-25T02:30:00",
+            "tz": "Europe/Berlin"
+          }
+        }
+      },
+      "expect": {
+        "local_date": "2026-10-25",
+        "utc": "2026-10-25T00:30:00Z"
+      }
+    },
+    {
+      "name": "when-floating-spring-forward",
+      "description": "A floating 02:30 follows the device's zone: on 8 March 2026 in New York it doesn't exist and becomes 03:30 EDT (07:30 UTC).",
+      "spec": "2-merge.md#285-times-zones-and-daylight-saving",
+      "kind": "when-resolve",
+      "input": {
+        "tz": "America/New_York",
+        "when": {
+          "Floating": "2026-03-08T02:30:00"
+        }
+      },
+      "expect": {
+        "local_date": "2026-03-08",
+        "utc": "2026-03-08T07:30:00Z"
+      }
+    },
+    {
+      "name": "when-zoned-seen-from-another-zone",
+      "description": "A zoned time is one instant everywhere: 23:30 Berlin on 2 Nov is 22:30 UTC, and falls on 3 Nov in Auckland.",
+      "spec": "2-merge.md#285-times-zones-and-daylight-saving",
+      "kind": "when-resolve",
+      "input": {
+        "tz": "Pacific/Auckland",
+        "when": {
+          "Zoned": {
+            "at": "2026-11-02T23:30:00",
+            "tz": "Europe/Berlin"
+          }
+        }
+      },
+      "expect": {
+        "local_date": "2026-11-03",
+        "utc": "2026-11-02T22:30:00Z"
+      }
+    }
+  ]
+}

@@ -1,0 +1,2347 @@
+{
+  "format": 1,
+  "section": "6-relay.md",
+  "title": "The relay",
+  "vectors": [
+    {
+      "name": "response-challenge",
+      "description": "The spec's example challenge: origin https://sync.todomu.app, purpose Login (wire index 1), nonce 32 × 0x2a, issued at 1,700,000,000,000 ms (varint 80d095ffbc31), no proof of work.",
+      "spec": "6-relay.md#the-challenge",
+      "kind": "response-body",
+      "input": {
+        "body": "01001768747470733a2f2f73796e632e746f646f6d752e617070012a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a80d095ffbc3100"
+      },
+      "expect": {
+        "response": {
+          "issued_at_ms": 1700000000000,
+          "nonce": "2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a",
+          "origin": "https://sync.todomu.app",
+          "pow_bits": 0,
+          "purpose": "Login",
+          "variant": "Challenge"
+        },
+        "status": 200
+      }
+    },
+    {
+      "name": "response-session-member",
+      "description": "A member's session: an opaque token, a lifetime of 24 hours relative to the answer, and no list.",
+      "spec": "6-relay.md#sessions",
+      "kind": "response-body",
+      "input": {
+        "body": "01010f74312e6f70617175652d746f6b656e80b8992900"
+      },
+      "expect": {
+        "response": {
+          "expires_in_ms": 86400000,
+          "list": null,
+          "token": "t1.opaque-token",
+          "variant": "Session"
+        },
+        "status": 200
+      }
+    },
+    {
+      "name": "response-session-guest",
+      "description": "A guest's session names the list its link opens, as opt<id>: 01, then 0x10 and the UUID's 16 bytes.",
+      "spec": "6-relay.md#a-guests-login",
+      "kind": "response-body",
+      "input": {
+        "body": "01010f74322e6f70617175652d746f6b656e80b899290110a1a1a1a1a1a141a1a1a1a1a1a1a1a1a1"
+      },
+      "expect": {
+        "response": {
+          "expires_in_ms": 86400000,
+          "list": "a1a1a1a1a1a141a1a1a1a1a1a1a1a1a1",
+          "token": "t2.opaque-token",
+          "variant": "Session"
+        },
+        "status": 200
+      }
+    },
+    {
+      "name": "response-lists",
+      "description": "Two lists: one with no invite (00), one whose newest invite for me sits at position 7 (01 07). `invite` is the last field of each ListInfo, inside the sequence.",
+      "spec": "6-relay.md#listing-my-lists",
+      "kind": "response-body",
+      "input": {
+        "body": "01020210a1a1a1a1a1a141a1a1a1a1a1a1a1a1a109a2bc0d50a94a7847fbae466ccc76f27f96fbacdb908b55634e2bf40fcff9026c0010b2b2b2b2b2b242b2b2b2b2b2b2b2b2b2ac02bbc7c0c0fd87cf26bee1a8da783e68996bfeda061b5b0cb5ed406db0249cf29a0107"
+      },
+      "expect": {
+        "response": {
+          "lists": [
+            {
+              "creator": "a2bc0d50a94a7847fbae466ccc76f27f96fbacdb908b55634e2bf40fcff9026c",
+              "id": "a1a1a1a1a1a141a1a1a1a1a1a1a1a1a1",
+              "invite": null,
+              "len": 9
+            },
+            {
+              "creator": "bbc7c0c0fd87cf26bee1a8da783e68996bfeda061b5b0cb5ed406db0249cf29a",
+              "id": "b2b2b2b2b2b242b2b2b2b2b2b2b2b2b2",
+              "invite": 7,
+              "len": 300
+            }
+          ],
+          "variant": "Lists"
+        },
+        "status": 200
+      }
+    },
+    {
+      "name": "response-appended",
+      "description": "An append's answer: the log's length after it, 300 as a varint (ac 02).",
+      "spec": "6-relay.md#appending",
+      "kind": "response-body",
+      "input": {
+        "body": "0103ac02"
+      },
+      "expect": {
+        "response": {
+          "len": 300,
+          "variant": "Appended"
+        },
+        "status": 200
+      }
+    },
+    {
+      "name": "response-entries-with-base",
+      "description": "A fetch's answer from a relay that compacts: Entries (one stamped entry, len 1), then the log base 0 after the end of the value. A reader from before compaction stops before the base.",
+      "spec": "6-relay.md#fetching",
+      "kind": "response-body",
+      "input": {
+        "body": "010401c9010100079a610101be0101a1a1a1a1a1a141a1a1a1a1a1a1a1a1a100000000aab8c1896068459f3c84b6ca2bdab29e6d73f077e28ac8bb76bf2614384b8109011ac79866d665f7b93bbddd0f9ad1a004ff9f409ab0287a8b42b8d5a0cdd2d14c478b3ec149c4761e1173803c0438d3f36fcf6765b02319e6366298e99523132500000000000000009c8e43a0ff6fbfe042d7ff295e93bf17fed5dff54f5c06f3d281f3c096e4bc8c3b921472ecd395c4ca7e8b2ca36c725b828a7b4538c509bcf3ed7b14ed0d7f0900000100"
+      },
+      "expect": {
+        "older_reader": {
+          "base": null,
+          "entries": [
+            "0100079a610101be0101a1a1a1a1a1a141a1a1a1a1a1a1a1a1a100000000aab8c1896068459f3c84b6ca2bdab29e6d73f077e28ac8bb76bf2614384b8109011ac79866d665f7b93bbddd0f9ad1a004ff9f409ab0287a8b42b8d5a0cdd2d14c478b3ec149c4761e1173803c0438d3f36fcf6765b02319e6366298e99523132500000000000000009c8e43a0ff6fbfe042d7ff295e93bf17fed5dff54f5c06f3d281f3c096e4bc8c3b921472ecd395c4ca7e8b2ca36c725b828a7b4538c509bcf3ed7b14ed0d7f090000"
+          ],
+          "len": 1,
+          "variant": "Entries"
+        },
+        "response": {
+          "base": 0,
+          "entries": [
+            "0100079a610101be0101a1a1a1a1a1a141a1a1a1a1a1a1a1a1a100000000aab8c1896068459f3c84b6ca2bdab29e6d73f077e28ac8bb76bf2614384b8109011ac79866d665f7b93bbddd0f9ad1a004ff9f409ab0287a8b42b8d5a0cdd2d14c478b3ec149c4761e1173803c0438d3f36fcf6765b02319e6366298e99523132500000000000000009c8e43a0ff6fbfe042d7ff295e93bf17fed5dff54f5c06f3d281f3c096e4bc8c3b921472ecd395c4ca7e8b2ca36c725b828a7b4538c509bcf3ed7b14ed0d7f090000"
+          ],
+          "len": 1,
+          "variant": "Entries"
+        },
+        "status": 200
+      }
+    },
+    {
+      "name": "response-entries-plain",
+      "description": "A fetch's answer from a relay that sends no base: Entries with nothing after it. Caught up when after + n == len; here none came, and the log has 1,000 entries.",
+      "spec": "6-relay.md#fetching",
+      "kind": "response-body",
+      "input": {
+        "body": "010400e807"
+      },
+      "expect": {
+        "response": {
+          "base": null,
+          "entries": [],
+          "len": 1000,
+          "variant": "Entries"
+        },
+        "status": 200
+      }
+    },
+    {
+      "name": "response-compacted",
+      "description": "A fetch from before the base: Error(NoAccess) with the base, 5, after it, status 403. A reader from before compaction sees a plain NoAccess.",
+      "spec": "6-relay.md#snapshots-and-compaction",
+      "kind": "response-body",
+      "input": {
+        "body": "0107040005"
+      },
+      "expect": {
+        "older_reader": {
+          "code": "NoAccess",
+          "retry_after_ms": null,
+          "variant": "Error"
+        },
+        "response": {
+          "base": 5,
+          "code": "NoAccess",
+          "variant": "Compacted"
+        },
+        "status": 403
+      }
+    },
+    {
+      "name": "response-done",
+      "description": "Done: 01 05, as in the spec's examples.",
+      "spec": "6-relay.md#responses",
+      "kind": "response-body",
+      "input": {
+        "body": "0105"
+      },
+      "expect": {
+        "response": {
+          "variant": "Done"
+        },
+        "status": 200
+      }
+    },
+    {
+      "name": "response-changed-none",
+      "description": "A watch that timed out: Changed with no lists, 01 06 00.",
+      "spec": "6-relay.md#66-watching",
+      "kind": "response-body",
+      "input": {
+        "body": "010600"
+      },
+      "expect": {
+        "response": {
+          "lists": [],
+          "variant": "Changed"
+        },
+        "status": 200
+      }
+    },
+    {
+      "name": "response-changed-two",
+      "description": "A watch answered for two lists.",
+      "spec": "6-relay.md#66-watching",
+      "kind": "response-body",
+      "input": {
+        "body": "01060210a1a1a1a1a1a141a1a1a1a1a1a1a1a1a110b2b2b2b2b2b242b2b2b2b2b2b2b2b2b2"
+      },
+      "expect": {
+        "response": {
+          "lists": [
+            "a1a1a1a1a1a141a1a1a1a1a1a1a1a1a1",
+            "b2b2b2b2b2b242b2b2b2b2b2b2b2b2b2"
+          ],
+          "variant": "Changed"
+        },
+        "status": 200
+      }
+    },
+    {
+      "name": "response-error-no-access",
+      "description": "Error(NoAccess) with no retry time: 01 07 04 00, status 403.",
+      "spec": "6-relay.md#errors",
+      "kind": "response-body",
+      "input": {
+        "body": "01070400"
+      },
+      "expect": {
+        "response": {
+          "code": "NoAccess",
+          "retry_after_ms": null,
+          "variant": "Error"
+        },
+        "status": 403
+      }
+    },
+    {
+      "name": "response-error-rate-limited",
+      "description": "Error(RateLimited, retry after 1,500 ms): 01 07 09 01 dc 0b, status 429.",
+      "spec": "6-relay.md#errors",
+      "kind": "response-body",
+      "input": {
+        "body": "01070901dc0b"
+      },
+      "expect": {
+        "response": {
+          "code": "RateLimited",
+          "retry_after_ms": 1500,
+          "variant": "Error"
+        },
+        "status": 429
+      }
+    },
+    {
+      "name": "every-error-code",
+      "description": "Every ErrorCode as an Error body without a retry time, in index order, with the HTTP status that mirrors it.",
+      "spec": "6-relay.md#errors",
+      "kind": "error-codes",
+      "input": {
+        "bodies": [
+          "01070000",
+          "01070100",
+          "01070200",
+          "01070300",
+          "01070400",
+          "01070500",
+          "01070600",
+          "01070700",
+          "01070800",
+          "01070900",
+          "01070a00",
+          "01070b00"
+        ]
+      },
+      "expect": {
+        "codes": [
+          {
+            "code": "BadRequest",
+            "status": 400
+          },
+          {
+            "code": "Unauthenticated",
+            "status": 401
+          },
+          {
+            "code": "ChallengeFailed",
+            "status": 401
+          },
+          {
+            "code": "Unregistered",
+            "status": 404
+          },
+          {
+            "code": "NoAccess",
+            "status": 403
+          },
+          {
+            "code": "NotFound",
+            "status": 404
+          },
+          {
+            "code": "Conflict",
+            "status": 409
+          },
+          {
+            "code": "TooLarge",
+            "status": 413
+          },
+          {
+            "code": "QuotaExceeded",
+            "status": 403
+          },
+          {
+            "code": "RateLimited",
+            "status": 429
+          },
+          {
+            "code": "Internal",
+            "status": 500
+          },
+          {
+            "code": "Moved",
+            "status": 403
+          }
+        ]
+      }
+    },
+    {
+      "name": "response-pairing",
+      "description": "A pairing mailbox's blob, as bytes (placeholder content).",
+      "spec": "6-relay.md#pairing",
+      "kind": "response-body",
+      "input": {
+        "body": "010828b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1"
+      },
+      "expect": {
+        "response": {
+          "blob": "b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1",
+          "variant": "Pairing"
+        },
+        "status": 200
+      }
+    },
+    {
+      "name": "response-webpush-key",
+      "description": "The relay's VAPID key: 65 bytes as bytes (41 then the point; placeholder content).",
+      "spec": "6-relay.md#reminders-for-a-closed-web-app",
+      "kind": "response-body",
+      "input": {
+        "body": "010941045a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a"
+      },
+      "expect": {
+        "response": {
+          "key": "045a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+          "variant": "WebPushKey"
+        },
+        "status": 200
+      }
+    },
+    {
+      "name": "response-moves",
+      "description": "Two move statements, as seq<bytes> (placeholder content).",
+      "spec": "6-relay.md#moves-and-recovery-pins",
+      "kind": "response-body",
+      "input": {
+        "body": "010a0203010101020202"
+      },
+      "expect": {
+        "response": {
+          "statements": [
+            "010101",
+            "0202"
+          ],
+          "variant": "Moves"
+        },
+        "status": 200
+      }
+    },
+    {
+      "name": "response-chunk",
+      "description": "A chunk download's 200 body is the raw chunk: no version byte, no Response. Read it only as the answer to GET …/files/{hash} with status 200.",
+      "spec": "6-relay.md#download-a-chunk",
+      "kind": "response-body",
+      "input": {
+        "body": "01cccccccccccccccccccccccccccccccccccccccc",
+        "get_chunk_status": 200
+      },
+      "expect": {
+        "response": {
+          "chunk": "01cccccccccccccccccccccccccccccccccccccccc",
+          "variant": "Chunk"
+        },
+        "status": 200
+      }
+    },
+    {
+      "name": "response-have",
+      "description": "Have: a bool per asked hash, in order.",
+      "spec": "6-relay.md#which-chunks-the-mailbox-holds",
+      "kind": "response-body",
+      "input": {
+        "body": "010c03010001"
+      },
+      "expect": {
+        "response": {
+          "have": [
+            true,
+            false,
+            true
+          ],
+          "variant": "Have"
+        },
+        "status": 200
+      }
+    },
+    {
+      "name": "response-wanted",
+      "description": "Wanted: each list with open requests, and their hashes as [32] each.",
+      "spec": "6-relay.md#open-requests",
+      "kind": "response-body",
+      "input": {
+        "body": "010d0110a1a1a1a1a1a141a1a1a1a1a1a1a1a1a102d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2"
+      },
+      "expect": {
+        "response": {
+          "lists": [
+            {
+              "hashes": [
+                "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+                "d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2"
+              ],
+              "list": "a1a1a1a1a1a141a1a1a1a1a1a1a1a1a1"
+            }
+          ],
+          "variant": "Wanted"
+        },
+        "status": 200
+      }
+    },
+    {
+      "name": "response-help",
+      "description": "Help: the parts still kept, oldest first (placeholder content); none is 01 0e 00.",
+      "spec": "6-relay.md#recovery-helpers",
+      "kind": "response-body",
+      "input": {
+        "body": "010e0204e1e1e1e102e2e2"
+      },
+      "expect": {
+        "response": {
+          "parts": [
+            "e1e1e1e1",
+            "e2e2"
+          ],
+          "variant": "Help"
+        },
+        "status": 200
+      }
+    },
+    {
+      "name": "response-trailing-data-ignored",
+      "description": "New data after the end: a Done followed by bytes the reader doesn't know still reads as Done.",
+      "spec": "6-relay.md#how-the-api-changes-within-v1",
+      "kind": "response-body",
+      "input": {
+        "body": "01052a2a"
+      },
+      "expect": {
+        "canonical": false,
+        "response": {
+          "variant": "Done"
+        },
+        "status": 200
+      }
+    },
+    {
+      "name": "response-entries-base-then-more",
+      "description": "Entries, the base 5, then a byte the reader doesn't know (2a): the base is read, what follows it ignored.",
+      "spec": "6-relay.md#fetching",
+      "kind": "response-body",
+      "input": {
+        "body": "01040007052a"
+      },
+      "expect": {
+        "canonical": false,
+        "older_reader": {
+          "base": null,
+          "entries": [],
+          "len": 7,
+          "variant": "Entries"
+        },
+        "response": {
+          "base": 5,
+          "entries": [],
+          "len": 7,
+          "variant": "Entries"
+        },
+        "status": 200
+      }
+    },
+    {
+      "name": "response-entries-cut-short-base",
+      "description": "Entries followed by a varint cut short (80): no base. The answer is Entries without one, not unreadable.",
+      "spec": "6-relay.md#fetching",
+      "kind": "response-body",
+      "input": {
+        "body": "0104000780"
+      },
+      "expect": {
+        "canonical": false,
+        "older_reader": {
+          "base": null,
+          "entries": [],
+          "len": 7,
+          "variant": "Entries"
+        },
+        "response": {
+          "base": null,
+          "entries": [],
+          "len": 7,
+          "variant": "Entries"
+        },
+        "status": 200
+      }
+    },
+    {
+      "name": "response-entries-overlong-base",
+      "description": "Entries followed by 11 varint bytes (ten ff, then 01), longer than a u64 takes: no base. The answer is Entries without one.",
+      "spec": "6-relay.md#fetching",
+      "kind": "response-body",
+      "input": {
+        "body": "01040007ffffffffffffffffffff01"
+      },
+      "expect": {
+        "canonical": false,
+        "older_reader": {
+          "base": null,
+          "entries": [],
+          "len": 7,
+          "variant": "Entries"
+        },
+        "response": {
+          "base": null,
+          "entries": [],
+          "len": 7,
+          "variant": "Entries"
+        },
+        "status": 200
+      }
+    },
+    {
+      "name": "unreadable-html",
+      "description": "A proxy's HTML error page is not an answer: treat it like a network failure.",
+      "spec": "6-relay.md#versions-a-client-doesnt-know",
+      "kind": "response-unreadable",
+      "input": {
+        "body": "3c68746d6c3e"
+      },
+      "expect": {
+        "readable": false
+      }
+    },
+    {
+      "name": "unreadable-body-version-2",
+      "description": "A body version the client doesn't know (02) is unreadable, even if the rest would decode.",
+      "spec": "6-relay.md#versions-a-client-doesnt-know",
+      "kind": "response-unreadable",
+      "input": {
+        "body": "0205"
+      },
+      "expect": {
+        "readable": false
+      }
+    },
+    {
+      "name": "unreadable-unknown-variant",
+      "description": "A Response variant index past the last one the client knows (15) is unreadable.",
+      "spec": "6-relay.md#versions-a-client-doesnt-know",
+      "kind": "response-unreadable",
+      "input": {
+        "body": "010f"
+      },
+      "expect": {
+        "readable": false
+      }
+    },
+    {
+      "name": "unreadable-unknown-error-code",
+      "description": "An ErrorCode index past the last one the client knows (12) is unreadable.",
+      "spec": "6-relay.md#versions-a-client-doesnt-know",
+      "kind": "response-unreadable",
+      "input": {
+        "body": "01070c00"
+      },
+      "expect": {
+        "readable": false
+      }
+    },
+    {
+      "name": "request-challenge",
+      "description": "Asking for a Login challenge: POST /v1/auth/challenge with body 01 01 (purpose index 1).",
+      "spec": "6-relay.md#the-challenge",
+      "kind": "request-http",
+      "input": {
+        "body": "0101",
+        "method": "POST",
+        "path": "/v1/auth/challenge"
+      },
+      "expect": {
+        "canonical": true,
+        "needs_session": false,
+        "request": {
+          "purpose": "Login",
+          "route": "Challenge"
+        }
+      }
+    },
+    {
+      "name": "request-register",
+      "description": "Person 1 registers: nonce, both public keys, the signature over the Register challenge (signed purpose byte 1) and the proof of work for 8 bits as a varint.",
+      "spec": "6-relay.md#register",
+      "kind": "request-http",
+      "input": {
+        "body": "012a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a1ac79866d665f7b93bbddd0f9ad1a004ff9f409ab0287a8b42b8d5a0cdd2d14c478b3ec149c4761e1173803c0438d3f36fcf6765b02319e6366298e9952313252f93aaefee4c1f9fc215ecb0c953e0f945f41ad9d304d579cc21f4a51e7f9f1693cb5b9338fec7f20ec5bcc196c0bdef0faa51daf39e4fe8dd0157267f4cb706c701",
+        "method": "POST",
+        "path": "/v1/auth/register"
+      },
+      "expect": {
+        "canonical": true,
+        "needs_session": false,
+        "request": {
+          "agree_key": "478b3ec149c4761e1173803c0438d3f36fcf6765b02319e6366298e995231325",
+          "nonce": "2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a",
+          "pow": 199,
+          "route": "Register",
+          "sign_key": "1ac79866d665f7b93bbddd0f9ad1a004ff9f409ab0287a8b42b8d5a0cdd2d14c",
+          "signature": "2f93aaefee4c1f9fc215ecb0c953e0f945f41ad9d304d579cc21f4a51e7f9f1693cb5b9338fec7f20ec5bcc196c0bdef0faa51daf39e4fe8dd0157267f4cb706"
+        }
+      }
+    },
+    {
+      "name": "request-login",
+      "description": "Person 1 logs in: nonce, user id, and the signature over the spec's Login challenge.",
+      "spec": "6-relay.md#log-in",
+      "kind": "request-http",
+      "input": {
+        "body": "012a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2aa2bc0d50a94a7847fbae466ccc76f27f96fbacdb908b55634e2bf40fcff9026cdd106c2bab207667469108fcdb58d386a2325819c75ada983324e6f85588451b706e6fe380dfa9bce35219a1742de85b7d9f86797ce78145302426baa73caa0e",
+        "method": "POST",
+        "path": "/v1/auth/login"
+      },
+      "expect": {
+        "canonical": true,
+        "needs_session": false,
+        "request": {
+          "nonce": "2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a",
+          "route": "Login",
+          "signature": "dd106c2bab207667469108fcdb58d386a2325819c75ada983324e6f85588451b706e6fe380dfa9bce35219a1742de85b7d9f86797ce78145302426baa73caa0e",
+          "user": "a2bc0d50a94a7847fbae466ccc76f27f96fbacdb908b55634e2bf40fcff9026c"
+        }
+      }
+    },
+    {
+      "name": "request-link-login",
+      "description": "A guest logs in: nonce, the link id as 0x10 ‖ 16 bytes, the link auth key's signature and the proof of work.",
+      "spec": "6-relay.md#a-guests-login",
+      "kind": "request-http",
+      "input": {
+        "body": "012a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a10c3c3c3c3c3c343c383c3c3c3c3c3c3c39468963987f8522e097a116a6160b23b401e495332710e26e57273575f9bc2739588f1fc449610f4173384bcd695cdb89e728418c87170f5986a37b363f5cf09c701",
+        "method": "POST",
+        "path": "/v1/auth/link"
+      },
+      "expect": {
+        "canonical": true,
+        "needs_session": false,
+        "request": {
+          "link": "c3c3c3c3c3c343c383c3c3c3c3c3c3c3",
+          "nonce": "2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a",
+          "pow": 199,
+          "route": "LinkLogin",
+          "signature": "9468963987f8522e097a116a6160b23b401e495332710e26e57273575f9bc2739588f1fc449610f4173384bcd695cdb89e728418c87170f5986a37b363f5cf09"
+        }
+      }
+    },
+    {
+      "name": "request-lists",
+      "description": "GET /v1/lists: no body.",
+      "spec": "6-relay.md#listing-my-lists",
+      "kind": "request-http",
+      "input": {
+        "body": "",
+        "method": "GET",
+        "path": "/v1/lists"
+      },
+      "expect": {
+        "canonical": true,
+        "needs_session": true,
+        "request": {
+          "route": "Lists"
+        }
+      }
+    },
+    {
+      "name": "request-append",
+      "description": "Appending two entries (placeholder bytes; the route doesn't read them) with no device.",
+      "spec": "6-relay.md#appending",
+      "kind": "request-http",
+      "input": {
+        "body": "01020301020300",
+        "method": "POST",
+        "path": "/v1/lists/a1a1a1a1-a1a1-41a1-a1a1-a1a1a1a1a1a1/entries"
+      },
+      "expect": {
+        "canonical": true,
+        "needs_session": true,
+        "request": {
+          "device": null,
+          "entries": [
+            "010203",
+            ""
+          ],
+          "list": "a1a1a1a1a1a141a1a1a1a1a1a1a1a1a1",
+          "route": "Append"
+        }
+      }
+    },
+    {
+      "name": "request-append-device",
+      "description": "Appending with ?device= naming the sender's push device as 32 lowercase hex digits.",
+      "spec": "6-relay.md#appending",
+      "kind": "request-http",
+      "input": {
+        "body": "01010104",
+        "method": "POST",
+        "path": "/v1/lists/a1a1a1a1-a1a1-41a1-a1a1-a1a1a1a1a1a1/entries?device=a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+      },
+      "expect": {
+        "canonical": true,
+        "needs_session": true,
+        "request": {
+          "device": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5",
+          "entries": [
+            "04"
+          ],
+          "list": "a1a1a1a1a1a141a1a1a1a1a1a1a1a1a1",
+          "route": "Append"
+        }
+      }
+    },
+    {
+      "name": "request-fetch",
+      "description": "Fetching from position 10, at most 500: both parameters in the query.",
+      "spec": "6-relay.md#fetching",
+      "kind": "request-http",
+      "input": {
+        "body": "",
+        "method": "GET",
+        "path": "/v1/lists/a1a1a1a1-a1a1-41a1-a1a1-a1a1a1a1a1a1/entries?after=10&limit=500"
+      },
+      "expect": {
+        "canonical": true,
+        "needs_session": true,
+        "request": {
+          "after": 10,
+          "limit": 500,
+          "list": "a1a1a1a1a1a141a1a1a1a1a1a1a1a1a1",
+          "route": "Fetch"
+        }
+      }
+    },
+    {
+      "name": "request-put-link",
+      "description": "Registering a share link's public auth key, derived from a test secret.",
+      "spec": "6-relay.md#67-share-links",
+      "kind": "request-http",
+      "input": {
+        "body": "01efcd9c084cd79be48eb42d61169475204af2a7334b78a07430f9c073a9562852",
+        "method": "PUT",
+        "path": "/v1/lists/a1a1a1a1-a1a1-41a1-a1a1-a1a1a1a1a1a1/links/c3c3c3c3-c3c3-43c3-83c3-c3c3c3c3c3c3"
+      },
+      "expect": {
+        "canonical": true,
+        "needs_session": true,
+        "request": {
+          "auth_key": "efcd9c084cd79be48eb42d61169475204af2a7334b78a07430f9c073a9562852",
+          "link": "c3c3c3c3c3c343c383c3c3c3c3c3c3c3",
+          "list": "a1a1a1a1a1a141a1a1a1a1a1a1a1a1a1",
+          "route": "PutLink"
+        }
+      }
+    },
+    {
+      "name": "request-watch",
+      "description": "A watch over two lists: seq<(id, varint)>, each list with how many entries were read.",
+      "spec": "6-relay.md#66-watching",
+      "kind": "request-http",
+      "input": {
+        "body": "010210a1a1a1a1a1a141a1a1a1a1a1a1a1a1a10010b2b2b2b2b2b242b2b2b2b2b2b2b2b2b2ac02",
+        "method": "POST",
+        "path": "/v1/watch"
+      },
+      "expect": {
+        "canonical": true,
+        "needs_session": true,
+        "request": {
+          "lists": [
+            {
+              "list": "a1a1a1a1a1a141a1a1a1a1a1a1a1a1a1",
+              "read": 0
+            },
+            {
+              "list": "b2b2b2b2b2b242b2b2b2b2b2b2b2b2b2",
+              "read": 300
+            }
+          ],
+          "route": "Watch"
+        }
+      }
+    },
+    {
+      "name": "request-put-push",
+      "description": "A push token: device [16], then the service (ApnsSandbox, index 1) and the token bytes.",
+      "spec": "6-relay.md#sync-now-pushes",
+      "kind": "request-http",
+      "input": {
+        "body": "01030303030303030303030303030303030120eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "method": "PUT",
+        "path": "/v1/push"
+      },
+      "expect": {
+        "canonical": true,
+        "needs_session": true,
+        "request": {
+          "device": "03030303030303030303030303030303",
+          "route": "PutPush",
+          "service": "ApnsSandbox",
+          "token": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+        }
+      }
+    },
+    {
+      "name": "request-put-pairing",
+      "description": "Posting a pairing blob to a channel named by 32 hex digits.",
+      "spec": "6-relay.md#pairing",
+      "kind": "request-http",
+      "input": {
+        "body": "0103010203",
+        "method": "PUT",
+        "path": "/v1/pair/04040404040404040404040404040404"
+      },
+      "expect": {
+        "canonical": true,
+        "needs_session": true,
+        "request": {
+          "blob": "010203",
+          "channel": "04040404040404040404040404040404",
+          "route": "PutPairing"
+        }
+      }
+    },
+    {
+      "name": "request-get-pairing",
+      "description": "Picking up a pairing blob: no session, the channel is the capability.",
+      "spec": "6-relay.md#pairing",
+      "kind": "request-http",
+      "input": {
+        "body": "",
+        "method": "GET",
+        "path": "/v1/pair/05050505050505050505050505050505"
+      },
+      "expect": {
+        "canonical": true,
+        "needs_session": false,
+        "request": {
+          "channel": "05050505050505050505050505050505",
+          "route": "GetPairing"
+        }
+      }
+    },
+    {
+      "name": "request-webpush-key",
+      "description": "GET /v1/webpush/key: no session.",
+      "spec": "6-relay.md#reminders-for-a-closed-web-app",
+      "kind": "request-http",
+      "input": {
+        "body": "",
+        "method": "GET",
+        "path": "/v1/webpush/key"
+      },
+      "expect": {
+        "canonical": true,
+        "needs_session": false,
+        "request": {
+          "route": "WebPushKey"
+        }
+      }
+    },
+    {
+      "name": "request-put-webpush",
+      "description": "A web push schedule of one entry: the minute as a varint and a 1,126-byte payload (placeholder content).",
+      "spec": "6-relay.md#reminders-for-a-closed-web-app",
+      "kind": "request-http",
+      "input": {
+        "body": "012768747470733a2f2f66636d2e676f6f676c65617069732e636f6d2f66636d2f73656e642f61626301bcdda00ee60807070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707",
+        "method": "PUT",
+        "path": "/v1/webpush"
+      },
+      "expect": {
+        "canonical": true,
+        "needs_session": true,
+        "request": {
+          "endpoint": "https://fcm.googleapis.com/fcm/send/abc",
+          "route": "PutWebPush",
+          "schedule": [
+            {
+              "minute": 29896380,
+              "payload": "07070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "request-delete-webpush",
+      "description": "DELETE /v1/webpush with the endpoint in the body.",
+      "spec": "6-relay.md#reminders-for-a-closed-web-app",
+      "kind": "request-http",
+      "input": {
+        "body": "011e68747470733a2f2f7765622e707573682e6170706c652e636f6d2f78797a",
+        "method": "DELETE",
+        "path": "/v1/webpush"
+      },
+      "expect": {
+        "canonical": true,
+        "needs_session": true,
+        "request": {
+          "endpoint": "https://web.push.apple.com/xyz",
+          "route": "DeleteWebPush"
+        }
+      }
+    },
+    {
+      "name": "request-put-recovery-pin",
+      "description": "PUT /v1/recovery-key: the pin as bytes (placeholder content).",
+      "spec": "6-relay.md#moves-and-recovery-pins",
+      "kind": "request-http",
+      "input": {
+        "body": "01050101010101",
+        "method": "PUT",
+        "path": "/v1/recovery-key"
+      },
+      "expect": {
+        "canonical": true,
+        "needs_session": true,
+        "request": {
+          "pin": "0101010101",
+          "route": "PutRecoveryPin"
+        }
+      }
+    },
+    {
+      "name": "request-post-moved",
+      "description": "POST /v1/moved: the statement as bytes, no session (placeholder content).",
+      "spec": "6-relay.md#moves-and-recovery-pins",
+      "kind": "request-http",
+      "input": {
+        "body": "01050202020202",
+        "method": "POST",
+        "path": "/v1/moved"
+      },
+      "expect": {
+        "canonical": true,
+        "needs_session": false,
+        "request": {
+          "route": "PostMoved",
+          "statement": "0202020202"
+        }
+      }
+    },
+    {
+      "name": "request-moves",
+      "description": "GET /v1/moved: no body, a member's session.",
+      "spec": "6-relay.md#moves-and-recovery-pins",
+      "kind": "request-http",
+      "input": {
+        "body": "",
+        "method": "GET",
+        "path": "/v1/moved"
+      },
+      "expect": {
+        "canonical": true,
+        "needs_session": true,
+        "request": {
+          "route": "Moves"
+        }
+      }
+    },
+    {
+      "name": "request-put-chunk",
+      "description": "A chunk upload: the body is the raw chunk, no version byte; the path names its SHA-256.",
+      "spec": "6-relay.md#upload-a-chunk",
+      "kind": "request-http",
+      "input": {
+        "body": "01cccccccccccccccccccccccccccccccccccccccc",
+        "method": "PUT",
+        "path": "/v1/lists/a1a1a1a1-a1a1-41a1-a1a1-a1a1a1a1a1a1/files/7dc40e5caa5d8e0572a6b7183f0db3397325821e2a95d3aa362adef218cf2bce"
+      },
+      "expect": {
+        "canonical": true,
+        "needs_session": true,
+        "request": {
+          "chunk": "01cccccccccccccccccccccccccccccccccccccccc",
+          "hash": "7dc40e5caa5d8e0572a6b7183f0db3397325821e2a95d3aa362adef218cf2bce",
+          "list": "a1a1a1a1a1a141a1a1a1a1a1a1a1a1a1",
+          "route": "PutChunk"
+        }
+      }
+    },
+    {
+      "name": "request-get-chunk",
+      "description": "A chunk download: GET with the hash as 64 hex digits, no body.",
+      "spec": "6-relay.md#download-a-chunk",
+      "kind": "request-http",
+      "input": {
+        "body": "",
+        "method": "GET",
+        "path": "/v1/lists/a1a1a1a1-a1a1-41a1-a1a1-a1a1a1a1a1a1/files/7dc40e5caa5d8e0572a6b7183f0db3397325821e2a95d3aa362adef218cf2bce"
+      },
+      "expect": {
+        "canonical": true,
+        "needs_session": true,
+        "request": {
+          "hash": "7dc40e5caa5d8e0572a6b7183f0db3397325821e2a95d3aa362adef218cf2bce",
+          "list": "a1a1a1a1a1a141a1a1a1a1a1a1a1a1a1",
+          "route": "GetChunk"
+        }
+      }
+    },
+    {
+      "name": "request-have-chunks",
+      "description": "Which of two chunks the mailbox holds: seq<[32]>.",
+      "spec": "6-relay.md#which-chunks-the-mailbox-holds",
+      "kind": "request-http",
+      "input": {
+        "body": "010208080808080808080808080808080808080808080808080808080808080808080909090909090909090909090909090909090909090909090909090909090909",
+        "method": "POST",
+        "path": "/v1/lists/a1a1a1a1-a1a1-41a1-a1a1-a1a1a1a1a1a1/files/have"
+      },
+      "expect": {
+        "canonical": true,
+        "needs_session": true,
+        "request": {
+          "hashes": [
+            "0808080808080808080808080808080808080808080808080808080808080808",
+            "0909090909090909090909090909090909090909090909090909090909090909"
+          ],
+          "list": "a1a1a1a1a1a141a1a1a1a1a1a1a1a1a1",
+          "route": "HaveChunks"
+        }
+      }
+    },
+    {
+      "name": "request-want-chunks",
+      "description": "Asking for one chunk again.",
+      "spec": "6-relay.md#asking-for-chunks",
+      "kind": "request-http",
+      "input": {
+        "body": "01010a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a",
+        "method": "POST",
+        "path": "/v1/lists/a1a1a1a1-a1a1-41a1-a1a1-a1a1a1a1a1a1/files/wanted"
+      },
+      "expect": {
+        "canonical": true,
+        "needs_session": true,
+        "request": {
+          "hashes": [
+            "0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a"
+          ],
+          "list": "a1a1a1a1a1a141a1a1a1a1a1a1a1a1a1",
+          "route": "WantChunks"
+        }
+      }
+    },
+    {
+      "name": "request-wanted",
+      "description": "The open requests in two lists: seq<id>.",
+      "spec": "6-relay.md#open-requests",
+      "kind": "request-http",
+      "input": {
+        "body": "010210a1a1a1a1a1a141a1a1a1a1a1a1a1a1a110b2b2b2b2b2b242b2b2b2b2b2b2b2b2b2",
+        "method": "POST",
+        "path": "/v1/files/wanted"
+      },
+      "expect": {
+        "canonical": true,
+        "needs_session": true,
+        "request": {
+          "lists": [
+            "a1a1a1a1a1a141a1a1a1a1a1a1a1a1a1",
+            "b2b2b2b2b2b242b2b2b2b2b2b2b2b2b2"
+          ],
+          "route": "Wanted"
+        }
+      }
+    },
+    {
+      "name": "request-put-help",
+      "description": "A helper's part for a help request named by 32 hex digits (placeholder content).",
+      "spec": "6-relay.md#recovery-helpers",
+      "kind": "request-http",
+      "input": {
+        "body": "01080101010101010101",
+        "method": "PUT",
+        "path": "/v1/help/c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3"
+      },
+      "expect": {
+        "canonical": true,
+        "needs_session": true,
+        "request": {
+          "blob": "0101010101010101",
+          "request": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+          "route": "PutHelp"
+        }
+      }
+    },
+    {
+      "name": "request-get-help",
+      "description": "Reading a help mailbox: no session.",
+      "spec": "6-relay.md#recovery-helpers",
+      "kind": "request-http",
+      "input": {
+        "body": "",
+        "method": "GET",
+        "path": "/v1/help/0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f"
+      },
+      "expect": {
+        "canonical": true,
+        "needs_session": false,
+        "request": {
+          "request": "0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f",
+          "route": "GetHelp"
+        }
+      }
+    },
+    {
+      "name": "request-watch-large-count",
+      "description": "A watch's count is a u64: 5,000,000,000, past 2³²−1, as a 5-byte varint (80 e4 97 d0 12).",
+      "spec": "6-relay.md#notation",
+      "kind": "request-http",
+      "input": {
+        "body": "010110a1a1a1a1a1a141a1a1a1a1a1a1a1a1a180e497d012",
+        "method": "POST",
+        "path": "/v1/watch"
+      },
+      "expect": {
+        "canonical": true,
+        "needs_session": true,
+        "request": {
+          "lists": [
+            {
+              "list": "a1a1a1a1a1a141a1a1a1a1a1a1a1a1a1",
+              "read": 5000000000
+            }
+          ],
+          "route": "Watch"
+        }
+      }
+    },
+    {
+      "name": "request-query-ignored",
+      "description": "Routes other than the two entries routes ignore the query.",
+      "spec": "6-relay.md#paths",
+      "kind": "request-http",
+      "input": {
+        "body": "",
+        "method": "GET",
+        "path": "/v1/lists?x=1"
+      },
+      "expect": {
+        "canonical": false,
+        "needs_session": true,
+        "request": {
+          "route": "Lists"
+        }
+      }
+    },
+    {
+      "name": "request-get-body-ignored",
+      "description": "GET routes send no body; the relay ignores one if sent.",
+      "spec": "6-relay.md#62-bodies",
+      "kind": "request-http",
+      "input": {
+        "body": "616e797468696e67",
+        "method": "GET",
+        "path": "/v1/moved"
+      },
+      "expect": {
+        "canonical": false,
+        "needs_session": true,
+        "request": {
+          "route": "Moves"
+        }
+      }
+    },
+    {
+      "name": "request-fetch-query-order",
+      "description": "The fetch's query keys may come in either order.",
+      "spec": "6-relay.md#paths",
+      "kind": "request-http",
+      "input": {
+        "body": "",
+        "method": "GET",
+        "path": "/v1/lists/a1a1a1a1-a1a1-41a1-a1a1-a1a1a1a1a1a1/entries?limit=1&after=7"
+      },
+      "expect": {
+        "canonical": false,
+        "needs_session": true,
+        "request": {
+          "after": 7,
+          "limit": 1,
+          "list": "a1a1a1a1a1a141a1a1a1a1a1a1a1a1a1",
+          "route": "Fetch"
+        }
+      }
+    },
+    {
+      "name": "request-fetch-empty-pairs",
+      "description": "Empty pairs in a query (a leading &, && and a trailing &) are skipped.",
+      "spec": "6-relay.md#paths",
+      "kind": "request-http",
+      "input": {
+        "body": "",
+        "method": "GET",
+        "path": "/v1/lists/a1a1a1a1-a1a1-41a1-a1a1-a1a1a1a1a1a1/entries?&after=1&&limit=1&"
+      },
+      "expect": {
+        "canonical": false,
+        "needs_session": true,
+        "request": {
+          "after": 1,
+          "limit": 1,
+          "list": "a1a1a1a1a1a141a1a1a1a1a1a1a1a1a1",
+          "route": "Fetch"
+        }
+      }
+    },
+    {
+      "name": "request-body-trailing-ignored",
+      "description": "Bytes after a request body's value are ignored: 01 01 00 asks for a Login challenge.",
+      "spec": "6-relay.md#versions-the-relay-doesnt-know",
+      "kind": "request-http",
+      "input": {
+        "body": "010100",
+        "method": "POST",
+        "path": "/v1/auth/challenge"
+      },
+      "expect": {
+        "canonical": false,
+        "needs_session": false,
+        "request": {
+          "purpose": "Login",
+          "route": "Challenge"
+        }
+      }
+    },
+    {
+      "name": "refused-v2-prefix",
+      "description": "Every API route is under /v1; /v2 is an unknown route.",
+      "spec": "6-relay.md#paths",
+      "kind": "request-refused",
+      "input": {
+        "body": "",
+        "method": "GET",
+        "path": "/v2/lists"
+      },
+      "expect": {
+        "because": "route",
+        "error": "NotFound"
+      }
+    },
+    {
+      "name": "refused-unknown-method",
+      "description": "A method other than GET, POST, PUT and DELETE is answered NotFound.",
+      "spec": "6-relay.md#61-base-url-and-transport",
+      "kind": "request-refused",
+      "input": {
+        "body": "",
+        "method": "PATCH",
+        "path": "/v1/lists"
+      },
+      "expect": {
+        "because": "method",
+        "error": "NotFound"
+      }
+    },
+    {
+      "name": "refused-wrong-method",
+      "description": "A known path with a method it doesn't take is an unknown route.",
+      "spec": "6-relay.md#paths",
+      "kind": "request-refused",
+      "input": {
+        "body": "",
+        "method": "DELETE",
+        "path": "/v1/lists"
+      },
+      "expect": {
+        "because": "route",
+        "error": "NotFound"
+      }
+    },
+    {
+      "name": "refused-list-id-uppercase",
+      "description": "A list id must be the lowercase hyphenated UUID; uppercase is BadRequest.",
+      "spec": "6-relay.md#paths",
+      "kind": "request-refused",
+      "input": {
+        "body": "",
+        "method": "GET",
+        "path": "/v1/lists/A1A1A1A1-A1A1-41A1-A1A1-A1A1A1A1A1A1/entries?after=0&limit=1"
+      },
+      "expect": {
+        "because": "path",
+        "error": "BadRequest"
+      }
+    },
+    {
+      "name": "refused-list-id-braces",
+      "description": "A list id in braces is BadRequest: every id has exactly one path.",
+      "spec": "6-relay.md#paths",
+      "kind": "request-refused",
+      "input": {
+        "body": "",
+        "method": "GET",
+        "path": "/v1/lists/{a1a1a1a1-a1a1-41a1-a1a1-a1a1a1a1a1a1}/entries?after=0&limit=1"
+      },
+      "expect": {
+        "because": "path",
+        "error": "BadRequest"
+      }
+    },
+    {
+      "name": "refused-request-wrong-length",
+      "description": "A help request id of 15 bytes is BadRequest.",
+      "spec": "6-relay.md#paths",
+      "kind": "request-refused",
+      "input": {
+        "body": "",
+        "method": "GET",
+        "path": "/v1/help/ababababababababababababababab"
+      },
+      "expect": {
+        "because": "path",
+        "error": "BadRequest"
+      }
+    },
+    {
+      "name": "refused-fetch-missing-limit",
+      "description": "Both of after and limit are required.",
+      "spec": "6-relay.md#paths",
+      "kind": "request-refused",
+      "input": {
+        "body": "",
+        "method": "GET",
+        "path": "/v1/lists/a1a1a1a1-a1a1-41a1-a1a1-a1a1a1a1a1a1/entries?after=1"
+      },
+      "expect": {
+        "because": "path",
+        "error": "BadRequest"
+      }
+    },
+    {
+      "name": "refused-fetch-unknown-key",
+      "description": "The entries routes refuse a query key they don't know.",
+      "spec": "6-relay.md#paths",
+      "kind": "request-refused",
+      "input": {
+        "body": "",
+        "method": "GET",
+        "path": "/v1/lists/a1a1a1a1-a1a1-41a1-a1a1-a1a1a1a1a1a1/entries?after=0&limit=10&x=1"
+      },
+      "expect": {
+        "because": "path",
+        "error": "BadRequest"
+      }
+    },
+    {
+      "name": "refused-fetch-negative",
+      "description": "after is a decimal u64: -1 is BadRequest.",
+      "spec": "6-relay.md#paths",
+      "kind": "request-refused",
+      "input": {
+        "body": "",
+        "method": "GET",
+        "path": "/v1/lists/a1a1a1a1-a1a1-41a1-a1a1-a1a1a1a1a1a1/entries?after=-1&limit=10"
+      },
+      "expect": {
+        "because": "path",
+        "error": "BadRequest"
+      }
+    },
+    {
+      "name": "refused-fetch-limit-over-u32",
+      "description": "limit is a u32: 4294967296 is BadRequest.",
+      "spec": "6-relay.md#paths",
+      "kind": "request-refused",
+      "input": {
+        "body": "",
+        "method": "GET",
+        "path": "/v1/lists/a1a1a1a1-a1a1-41a1-a1a1-a1a1a1a1a1a1/entries?after=0&limit=4294967296"
+      },
+      "expect": {
+        "because": "path",
+        "error": "BadRequest"
+      }
+    },
+    {
+      "name": "refused-fetch-pair-without-value",
+      "description": "A query pair without = is BadRequest, whatever its key.",
+      "spec": "6-relay.md#paths",
+      "kind": "request-refused",
+      "input": {
+        "body": "",
+        "method": "GET",
+        "path": "/v1/lists/a1a1a1a1-a1a1-41a1-a1a1-a1a1a1a1a1a1/entries?after&limit=1"
+      },
+      "expect": {
+        "because": "path",
+        "error": "BadRequest"
+      }
+    },
+    {
+      "name": "refused-fetch-percent-encoded",
+      "description": "The query isn't percent-decoded: after=%31 isn't after=1, and is BadRequest.",
+      "spec": "6-relay.md#paths",
+      "kind": "request-refused",
+      "input": {
+        "body": "",
+        "method": "GET",
+        "path": "/v1/lists/a1a1a1a1-a1a1-41a1-a1a1-a1a1a1a1a1a1/entries?after=%31&limit=1"
+      },
+      "expect": {
+        "because": "path",
+        "error": "BadRequest"
+      }
+    },
+    {
+      "name": "refused-append-unknown-key",
+      "description": "Appending refuses a query key other than device.",
+      "spec": "6-relay.md#paths",
+      "kind": "request-refused",
+      "input": {
+        "body": "0100",
+        "method": "POST",
+        "path": "/v1/lists/a1a1a1a1-a1a1-41a1-a1a1-a1a1a1a1a1a1/entries?x=1"
+      },
+      "expect": {
+        "because": "path",
+        "error": "BadRequest"
+      }
+    },
+    {
+      "name": "refused-body-junk",
+      "description": "A request body that doesn't start with 01 is BadRequest.",
+      "spec": "6-relay.md#versions-the-relay-doesnt-know",
+      "kind": "request-refused",
+      "input": {
+        "body": "6a756e6b",
+        "method": "POST",
+        "path": "/v1/auth/login"
+      },
+      "expect": {
+        "because": "body",
+        "error": "BadRequest"
+      }
+    },
+    {
+      "name": "refused-body-version-2",
+      "description": "A request body version the relay doesn't know is BadRequest.",
+      "spec": "6-relay.md#versions-the-relay-doesnt-know",
+      "kind": "request-refused",
+      "input": {
+        "body": "0201",
+        "method": "POST",
+        "path": "/v1/auth/challenge"
+      },
+      "expect": {
+        "because": "body",
+        "error": "BadRequest"
+      }
+    },
+    {
+      "name": "refused-unknown-purpose",
+      "description": "A Purpose index the relay doesn't know (3) is BadRequest.",
+      "spec": "6-relay.md#versions-the-relay-doesnt-know",
+      "kind": "request-refused",
+      "input": {
+        "body": "0103",
+        "method": "POST",
+        "path": "/v1/auth/challenge"
+      },
+      "expect": {
+        "because": "body",
+        "error": "BadRequest"
+      }
+    },
+    {
+      "name": "refused-webpush-minute-over-u32",
+      "description": "A web push entry's minute is a u32: 2³² as a varint (80 80 80 80 10) doesn't decode, so the body is BadRequest.",
+      "spec": "6-relay.md#notation",
+      "kind": "request-refused",
+      "input": {
+        "body": "012768747470733a2f2f66636d2e676f6f676c65617069732e636f6d2f66636d2f73656e642f6162630180808080100407070707",
+        "method": "PUT",
+        "path": "/v1/webpush"
+      },
+      "expect": {
+        "because": "body",
+        "error": "BadRequest"
+      }
+    },
+    {
+      "name": "sign-login",
+      "description": "Person 1 answers the spec's Login challenge (wire Purpose 1). The signed message carries purpose byte 2: AuthPurpose counts from 1.",
+      "spec": "6-relay.md#the-signature",
+      "kind": "auth-signature",
+      "input": {
+        "challenge": "01001768747470733a2f2f73796e632e746f646f6d752e617070012a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a80d095ffbc3100",
+        "signer": {
+          "person": 1
+        }
+      },
+      "expect": {
+        "public_key": "1ac79866d665f7b93bbddd0f9ad1a004ff9f409ab0287a8b42b8d5a0cdd2d14c",
+        "signature": "dd106c2bab207667469108fcdb58d386a2325819c75ada983324e6f85588451b706e6fe380dfa9bce35219a1742de85b7d9f86797ce78145302426baa73caa0e",
+        "signed_purpose": 2
+      }
+    },
+    {
+      "name": "sign-register",
+      "description": "Person 1 answers a Register challenge (wire Purpose 0): signed purpose byte 1.",
+      "spec": "6-relay.md#the-signature",
+      "kind": "auth-signature",
+      "input": {
+        "challenge": "01001768747470733a2f2f73796e632e746f646f6d752e617070002a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a80d095ffbc3114",
+        "signer": {
+          "person": 1
+        }
+      },
+      "expect": {
+        "public_key": "1ac79866d665f7b93bbddd0f9ad1a004ff9f409ab0287a8b42b8d5a0cdd2d14c",
+        "signature": "2f93aaefee4c1f9fc215ecb0c953e0f945f41ad9d304d579cc21f4a51e7f9f1693cb5b9338fec7f20ec5bcc196c0bdef0faa51daf39e4fe8dd0157267f4cb706",
+        "signed_purpose": 1
+      }
+    },
+    {
+      "name": "sign-link-access",
+      "description": "A guest answers a LinkAccess challenge (wire Purpose 2) with the link's auth key, derived from a test secret and the link id: signed purpose byte 3.",
+      "spec": "6-relay.md#the-signature",
+      "kind": "auth-signature",
+      "input": {
+        "challenge": "01001768747470733a2f2f73796e632e746f646f6d752e617070022a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a80d095ffbc3110",
+        "signer": {
+          "link": "c3c3c3c3c3c343c383c3c3c3c3c3c3c3",
+          "link_secret": "0707070707070707070707070707070707070707070707070707070707070707"
+        }
+      },
+      "expect": {
+        "public_key": "efcd9c084cd79be48eb42d61169475204af2a7334b78a07430f9c073a9562852",
+        "signature": "9468963987f8522e097a116a6160b23b401e495332710e26e57273575f9bc2739588f1fc449610f4173384bcd695cdb89e728418c87170f5986a37b363f5cf09",
+        "signed_purpose": 3
+      }
+    },
+    {
+      "name": "verify-wire-index-signed",
+      "description": "A signature over purpose byte 1 (Login's wire index, but RegisterIdentity in the signed message) doesn't verify for a Login challenge.",
+      "spec": "6-relay.md#the-signature",
+      "kind": "auth-verify",
+      "input": {
+        "challenge": "01001768747470733a2f2f73796e632e746f646f6d752e617070012a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a80d095ffbc3100",
+        "public_key": "1ac79866d665f7b93bbddd0f9ad1a004ff9f409ab0287a8b42b8d5a0cdd2d14c",
+        "signature": "2f93aaefee4c1f9fc215ecb0c953e0f945f41ad9d304d579cc21f4a51e7f9f1693cb5b9338fec7f20ec5bcc196c0bdef0faa51daf39e4fe8dd0157267f4cb706"
+      },
+      "expect": {
+        "valid": false
+      }
+    },
+    {
+      "name": "verify-other-origin",
+      "description": "A signature over the same challenge for another origin doesn't verify: the origin is bound into the message.",
+      "spec": "6-relay.md#the-signature",
+      "kind": "auth-verify",
+      "input": {
+        "challenge": "01001768747470733a2f2f73796e632e746f646f6d752e617070012a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a80d095ffbc3100",
+        "public_key": "1ac79866d665f7b93bbddd0f9ad1a004ff9f409ab0287a8b42b8d5a0cdd2d14c",
+        "signature": "3f5363b447fde683e8747674c18a2710f876d3c0a37b9cfe6187dc3294f48d3d826dff0ec88c8471d0732afcc94a40f222c233740b8f1f3c534fc233c8715c01"
+      },
+      "expect": {
+        "valid": false
+      }
+    },
+    {
+      "name": "pow-199-meets-8",
+      "description": "The spec's known answer: solution 199 for the nonce 32 × 0x2a gives 12 zero bits, so it meets 8. `hashed` is what SHA-256 takes.",
+      "spec": "6-relay.md#proof-of-work",
+      "kind": "pow",
+      "input": {
+        "bits": 8,
+        "nonce": "2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a",
+        "solution": 199
+      },
+      "expect": {
+        "digest": "000d79b21dc48fd5562c25f5a90406896271246039993aed7024e9ef68a8e0f8",
+        "hashed": "746f646f6d752f76312f706f77002a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a00000000000000c7",
+        "valid": true,
+        "zero_bits": 12
+      }
+    },
+    {
+      "name": "pow-29698-meets-16",
+      "description": "Solution 29,698 gives 17 zero bits: it meets 16 and 17.",
+      "spec": "6-relay.md#proof-of-work",
+      "kind": "pow",
+      "input": {
+        "bits": 17,
+        "nonce": "2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a",
+        "solution": 29698
+      },
+      "expect": {
+        "digest": "000056602c1839dfa31a15dfefb33c82f33e313f7bb7208322987d9f8c4e351a",
+        "hashed": "746f646f6d752f76312f706f77002a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a0000000000007402",
+        "valid": true,
+        "zero_bits": 17
+      }
+    },
+    {
+      "name": "pow-29698-short-of-18",
+      "description": "The same solution falls short of 18 bits.",
+      "spec": "6-relay.md#proof-of-work",
+      "kind": "pow",
+      "input": {
+        "bits": 18,
+        "nonce": "2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a",
+        "solution": 29698
+      },
+      "expect": {
+        "digest": "000056602c1839dfa31a15dfefb33c82f33e313f7bb7208322987d9f8c4e351a",
+        "hashed": "746f646f6d752f76312f706f77002a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a0000000000007402",
+        "valid": false,
+        "zero_bits": 17
+      }
+    },
+    {
+      "name": "pow-solve-8",
+      "description": "The reference tries 0, 1, 2, …: the first solution for 8 bits is 199.",
+      "spec": "6-relay.md#proof-of-work",
+      "kind": "pow-solve",
+      "input": {
+        "bits": 8,
+        "nonce": "2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a"
+      },
+      "expect": {
+        "max_bits": 32,
+        "solution": 199
+      }
+    },
+    {
+      "name": "pow-solve-16",
+      "description": "The first solution for 16 bits is 29,698.",
+      "spec": "6-relay.md#proof-of-work",
+      "kind": "pow-solve",
+      "input": {
+        "bits": 16,
+        "nonce": "2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a"
+      },
+      "expect": {
+        "max_bits": 32,
+        "solution": 29698
+      }
+    },
+    {
+      "name": "pow-solve-0",
+      "description": "With 0 bits the client sends 0.",
+      "spec": "6-relay.md#proof-of-work",
+      "kind": "pow-solve",
+      "input": {
+        "bits": 0,
+        "nonce": "2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a"
+      },
+      "expect": {
+        "max_bits": 32,
+        "solution": 0
+      }
+    },
+    {
+      "name": "pow-solve-over-max",
+      "description": "A challenge asking for more than 32 bits (MAX_BITS) has no solution the client will look for: it refuses.",
+      "spec": "6-relay.md#proof-of-work",
+      "kind": "pow-solve",
+      "input": {
+        "bits": 33,
+        "nonce": "2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a"
+      },
+      "expect": {
+        "max_bits": 32,
+        "solution": null
+      }
+    },
+    {
+      "name": "client-login",
+      "description": "Person 1's client asks for a Login challenge, answers the spec's challenge with a Login body, and sends the token as a bearer on its next request.",
+      "spec": "6-relay.md#log-in",
+      "kind": "client-login",
+      "input": {
+        "challenge": "01001768747470733a2f2f73796e632e746f646f6d752e617070012a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a80d095ffbc3100",
+        "origin": "https://sync.todomu.app",
+        "person": 1,
+        "session": "01010f74312e6f70617175652d746f6b656e80b8992900"
+      },
+      "expect": {
+        "accepted": true,
+        "answer": {
+          "bearer": null,
+          "body": "012a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2aa2bc0d50a94a7847fbae466ccc76f27f96fbacdb908b55634e2bf40fcff9026cdd106c2bab207667469108fcdb58d386a2325819c75ada983324e6f85588451b706e6fe380dfa9bce35219a1742de85b7d9f86797ce78145302426baa73caa0e",
+          "method": "POST",
+          "path": "/v1/auth/login"
+        },
+        "challenge_request": {
+          "bearer": null,
+          "body": "0101",
+          "method": "POST",
+          "path": "/v1/auth/challenge"
+        },
+        "next_bearer": "t1.opaque-token",
+        "session_accepted": true
+      }
+    },
+    {
+      "name": "client-register-first",
+      "description": "A client that never had a session registers right away: a Register challenge, then a Register body with the proof of work for 8 bits.",
+      "spec": "6-relay.md#log-in",
+      "kind": "client-login",
+      "input": {
+        "challenge": "01001768747470733a2f2f73796e632e746f646f6d752e617070002a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a80d095ffbc3108",
+        "origin": "https://sync.todomu.app",
+        "person": 1,
+        "register_first": true
+      },
+      "expect": {
+        "accepted": true,
+        "answer": {
+          "bearer": null,
+          "body": "012a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a1ac79866d665f7b93bbddd0f9ad1a004ff9f409ab0287a8b42b8d5a0cdd2d14c478b3ec149c4761e1173803c0438d3f36fcf6765b02319e6366298e9952313252f93aaefee4c1f9fc215ecb0c953e0f945f41ad9d304d579cc21f4a51e7f9f1693cb5b9338fec7f20ec5bcc196c0bdef0faa51daf39e4fe8dd0157267f4cb706c701",
+          "method": "POST",
+          "path": "/v1/auth/register"
+        },
+        "challenge_request": {
+          "bearer": null,
+          "body": "0100",
+          "method": "POST",
+          "path": "/v1/auth/challenge"
+        }
+      }
+    },
+    {
+      "name": "client-refuses-other-origin",
+      "description": "A client configured with https://sync.example.org refuses a challenge naming https://sync.todomu.app: it sends nothing more.",
+      "spec": "6-relay.md#the-challenge",
+      "kind": "client-login",
+      "input": {
+        "challenge": "01001768747470733a2f2f73796e632e746f646f6d752e617070012a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a80d095ffbc3100",
+        "origin": "https://sync.example.org",
+        "person": 1
+      },
+      "expect": {
+        "accepted": false,
+        "answer": null,
+        "challenge_request": {
+          "bearer": null,
+          "body": "0101",
+          "method": "POST",
+          "path": "/v1/auth/challenge"
+        }
+      }
+    },
+    {
+      "name": "client-refuses-other-purpose",
+      "description": "A client that asked for a Login challenge refuses a Register one.",
+      "spec": "6-relay.md#the-challenge",
+      "kind": "client-login",
+      "input": {
+        "challenge": "01001768747470733a2f2f73796e632e746f646f6d752e617070002a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a80d095ffbc3108",
+        "origin": "https://sync.todomu.app",
+        "person": 1
+      },
+      "expect": {
+        "accepted": false,
+        "answer": null,
+        "challenge_request": {
+          "bearer": null,
+          "body": "0101",
+          "method": "POST",
+          "path": "/v1/auth/challenge"
+        }
+      }
+    },
+    {
+      "name": "client-refuses-pow-over-max",
+      "description": "A client refuses a challenge asking for 33 bits of proof of work.",
+      "spec": "6-relay.md#proof-of-work",
+      "kind": "client-login",
+      "input": {
+        "challenge": "01001768747470733a2f2f73796e632e746f646f6d752e617070002a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a80d095ffbc3121",
+        "origin": "https://sync.todomu.app",
+        "person": 1,
+        "register_first": true
+      },
+      "expect": {
+        "accepted": false,
+        "answer": null,
+        "challenge_request": {
+          "bearer": null,
+          "body": "0100",
+          "method": "POST",
+          "path": "/v1/auth/challenge"
+        }
+      }
+    },
+    {
+      "name": "client-guest-login",
+      "description": "A guest (a test share link for list A) answers a LinkAccess challenge with its link's signature and takes the session for list A.",
+      "spec": "6-relay.md#a-guests-login",
+      "kind": "client-login",
+      "input": {
+        "challenge": "01001768747470733a2f2f73796e632e746f646f6d752e617070022a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a80d095ffbc3108",
+        "guest_key": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+        "origin": "https://sync.todomu.app",
+        "session": "01010f74322e6f70617175652d746f6b656e80b899290110a1a1a1a1a1a141a1a1a1a1a1a1a1a1a1",
+        "share_url": "https://todomu.app/s/l/c3c3c3c3c3c343c383c3c3c3c3c3c3c3#BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwehoaGhoaFBoaGhoaGhoaGhorwNUKlKeEf7rkZszHbyf5b7rNuQi1VjTiv0D8_5Amw"
+      },
+      "expect": {
+        "accepted": true,
+        "answer": {
+          "bearer": null,
+          "body": "012a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a10c3c3c3c3c3c343c383c3c3c3c3c3c3c39468963987f8522e097a116a6160b23b401e495332710e26e57273575f9bc2739588f1fc449610f4173384bcd695cdb89e728418c87170f5986a37b363f5cf09c701",
+          "method": "POST",
+          "path": "/v1/auth/link"
+        },
+        "challenge_request": {
+          "bearer": null,
+          "body": "0102",
+          "method": "POST",
+          "path": "/v1/auth/challenge"
+        },
+        "next_bearer": "t2.opaque-token",
+        "session_accepted": true
+      }
+    },
+    {
+      "name": "client-guest-refuses-other-list",
+      "description": "The same guest refuses a session for list B: share links pin their list.",
+      "spec": "6-relay.md#a-guests-login",
+      "kind": "client-login",
+      "input": {
+        "challenge": "01001768747470733a2f2f73796e632e746f646f6d752e617070022a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a80d095ffbc3108",
+        "guest_key": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+        "origin": "https://sync.todomu.app",
+        "session": "01010f74322e6f70617175652d746f6b656e80b899290110b2b2b2b2b2b242b2b2b2b2b2b2b2b2b2",
+        "share_url": "https://todomu.app/s/l/c3c3c3c3c3c343c383c3c3c3c3c3c3c3#BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwehoaGhoaFBoaGhoaGhoaGhorwNUKlKeEf7rkZszHbyf5b7rNuQi1VjTiv0D8_5Amw"
+      },
+      "expect": {
+        "accepted": true,
+        "answer": {
+          "bearer": null,
+          "body": "012a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a10c3c3c3c3c3c343c383c3c3c3c3c3c3c39468963987f8522e097a116a6160b23b401e495332710e26e57273575f9bc2739588f1fc449610f4173384bcd695cdb89e728418c87170f5986a37b363f5cf09c701",
+          "method": "POST",
+          "path": "/v1/auth/link"
+        },
+        "challenge_request": {
+          "bearer": null,
+          "body": "0102",
+          "method": "POST",
+          "path": "/v1/auth/challenge"
+        },
+        "session_accepted": false
+      }
+    },
+    {
+      "name": "stamp-op",
+      "description": "An op entry received at 2026-11-04T09:00:00Z is served as 01 ‖ hour(4, BE) ‖ entry, hour = floor(ms / 3,600,000).",
+      "spec": "6-relay.md#receive-stamps",
+      "kind": "receive-stamp",
+      "input": {
+        "entry": "010018010101010101010101010101010101010101010101010101",
+        "received_at_ms": 1793782800000
+      },
+      "expect": {
+        "hour": 498273,
+        "served": "0100079a61010018010101010101010101010101010101010101010101010101"
+      }
+    },
+    {
+      "name": "stamp-end-of-hour",
+      "description": "The last millisecond of the same hour gets the same stamp; a genesis entry this time.",
+      "spec": "6-relay.md#receive-stamps",
+      "kind": "receive-stamp",
+      "input": {
+        "entry": "0101be0101a1a1a1a1a1a141a1a1a1a1a1a1a1a1a100000000aab8c1896068459f3c84b6ca2bdab29e6d73f077e28ac8bb76bf2614384b8109011ac79866d665f7b93bbddd0f9ad1a004ff9f409ab0287a8b42b8d5a0cdd2d14c478b3ec149c4761e1173803c0438d3f36fcf6765b02319e6366298e99523132500000000000000009c8e43a0ff6fbfe042d7ff295e93bf17fed5dff54f5c06f3d281f3c096e4bc8c3b921472ecd395c4ca7e8b2ca36c725b828a7b4538c509bcf3ed7b14ed0d7f090000",
+        "received_at_ms": 1793786399999
+      },
+      "expect": {
+        "hour": 498273,
+        "served": "0100079a610101be0101a1a1a1a1a1a141a1a1a1a1a1a1a1a1a100000000aab8c1896068459f3c84b6ca2bdab29e6d73f077e28ac8bb76bf2614384b8109011ac79866d665f7b93bbddd0f9ad1a004ff9f409ab0287a8b42b8d5a0cdd2d14c478b3ec149c4761e1173803c0438d3f36fcf6765b02319e6366298e99523132500000000000000009c8e43a0ff6fbfe042d7ff295e93bf17fed5dff54f5c06f3d281f3c096e4bc8c3b921472ecd395c4ca7e8b2ca36c725b828a7b4538c509bcf3ed7b14ed0d7f090000"
+      }
+    },
+    {
+      "name": "served-stamp-version-2",
+      "description": "A served entry whose stamp version (02) the client doesn't know is refused: its list stops there.",
+      "spec": "6-relay.md#versions-a-client-doesnt-know",
+      "kind": "served-entry-refused",
+      "input": {
+        "served": "0200079a61010018010101010101010101010101010101010101010101010101"
+      },
+      "expect": {
+        "refused": "UnsupportedVersion(2)"
+      }
+    },
+    {
+      "name": "served-short-hour",
+      "description": "A served entry too short to hold its hour is refused.",
+      "spec": "6-relay.md#versions-a-client-doesnt-know",
+      "kind": "served-entry-refused",
+      "input": {
+        "served": "010007"
+      },
+      "expect": {
+        "refused": "Malformed"
+      }
+    },
+    {
+      "name": "served-empty",
+      "description": "An empty served entry is refused.",
+      "spec": "6-relay.md#versions-a-client-doesnt-know",
+      "kind": "served-entry-refused",
+      "input": {
+        "served": ""
+      },
+      "expect": {
+        "refused": "Malformed"
+      }
+    },
+    {
+      "name": "limits",
+      "description": "The constants that show in encodings, and Todomu's relay's defaults (a session lasts 24 hours, a challenge 2 minutes). Clients must not rely on the defaults staying the same.",
+      "spec": "6-relay.md#611-limits",
+      "kind": "limits",
+      "input": {},
+      "expect": {
+        "body_version": 1,
+        "file_stay_ms": 1209600000,
+        "help_stay_ms": 604800000,
+        "max_chunk": 1048593,
+        "max_chunk_hashes": 1024,
+        "max_help_blob": 256,
+        "max_help_parts": 8,
+        "max_help_parts_total": 100000,
+        "max_pairing_blob": 4096,
+        "max_push_token": 512,
+        "max_sealed_invite": 4096,
+        "max_snapshot_entry": 16777216,
+        "max_webpush_endpoint": 1024,
+        "max_webpush_entries": 64,
+        "pow_max_bits": 32,
+        "received_version": 1,
+        "relay": {
+          "challenge_ttl_ms": 120000,
+          "compact_at_bytes": 33554432,
+          "compact_at_entries": 125000,
+          "link_pow_bits": 16,
+          "max_batch": 500,
+          "max_entry_bytes": 262144,
+          "max_fetch": 1000,
+          "max_list_bytes": 67108864,
+          "max_list_entries": 250000,
+          "max_list_file_bytes": 1000000000,
+          "max_lists_per_user": 1000,
+          "max_snapshot_bytes": 16777216,
+          "max_watch": 2000,
+          "register_pow_bits": 20,
+          "session_ttl_ms": 86400000
+        },
+        "webpush_ahead_minutes": 21600,
+        "webpush_payload": 1126
+      }
+    },
+    {
+      "name": "relay-challenge-register",
+      "description": "A relay with Todomu's defaults asks 20 bits of proof of work for a registration. The nonce is random and left out.",
+      "spec": "6-relay.md#the-challenge",
+      "kind": "relay-challenge",
+      "input": {
+        "now_ms": 1793782800000,
+        "open_before": 0,
+        "origin": "https://sync.todomu.app",
+        "purpose": "Register",
+        "rate_limits": false
+      },
+      "expect": {
+        "response": {
+          "issued_at_ms": 1793782800000,
+          "origin": "https://sync.todomu.app",
+          "pow_bits": 20,
+          "purpose": "Register",
+          "variant": "Challenge"
+        },
+        "status": 200
+      }
+    },
+    {
+      "name": "relay-challenge-login",
+      "description": "A Login challenge asks no proof of work.",
+      "spec": "6-relay.md#the-challenge",
+      "kind": "relay-challenge",
+      "input": {
+        "now_ms": 1793782800000,
+        "open_before": 0,
+        "origin": "https://sync.todomu.app",
+        "purpose": "Login",
+        "rate_limits": false
+      },
+      "expect": {
+        "response": {
+          "issued_at_ms": 1793782800000,
+          "origin": "https://sync.todomu.app",
+          "pow_bits": 0,
+          "purpose": "Login",
+          "variant": "Challenge"
+        },
+        "status": 200
+      }
+    },
+    {
+      "name": "relay-challenge-link-access",
+      "description": "A LinkAccess challenge asks 16 bits.",
+      "spec": "6-relay.md#the-challenge",
+      "kind": "relay-challenge",
+      "input": {
+        "now_ms": 1793782800000,
+        "open_before": 0,
+        "origin": "https://sync.todomu.app",
+        "purpose": "LinkAccess",
+        "rate_limits": false
+      },
+      "expect": {
+        "response": {
+          "issued_at_ms": 1793782800000,
+          "origin": "https://sync.todomu.app",
+          "pow_bits": 16,
+          "purpose": "LinkAccess",
+          "variant": "Challenge"
+        },
+        "status": 200
+      }
+    },
+    {
+      "name": "relay-appends-all-or-nothing",
+      "description": "Person 1 creates list A with a genesis (its signed announcement, no wraps), then appends a placeholder op followed by an invite for person 2, who isn't in the list: NoAccess, and the op didn't go in either. 501 entries are TooLarge. An empty append answers the length; the op alone goes in. Fetches show the stamped entries, the length and base 0; limit 0 and after ≥ len give no entries.",
+      "spec": "6-relay.md#appending",
+      "kind": "relay-exchange",
+      "input": {
+        "calls": [
+          {
+            "body": "0101c4010101be0101a1a1a1a1a1a141a1a1a1a1a1a1a1a1a100000000aab8c1896068459f3c84b6ca2bdab29e6d73f077e28ac8bb76bf2614384b8109011ac79866d665f7b93bbddd0f9ad1a004ff9f409ab0287a8b42b8d5a0cdd2d14c478b3ec149c4761e1173803c0438d3f36fcf6765b02319e6366298e99523132500000000000000009c8e43a0ff6fbfe042d7ff295e93bf17fed5dff54f5c06f3d281f3c096e4bc8c3b921472ecd395c4ca7e8b2ca36c725b828a7b4538c509bcf3ed7b14ed0d7f090000",
+            "method": "POST",
+            "path": "/v1/lists/a1a1a1a1-a1a1-41a1-a1a1-a1a1a1a1a1a1/entries"
+          },
+          {
+            "body": "01021b0100180101010101010101010101010101010101010101010101012b0104bbc7c0c0fd87cf26bee1a8da783e68996bfeda061b5b0cb5ed406db0249cf29a080101010101010101",
+            "method": "POST",
+            "path": "/v1/lists/a1a1a1a1-a1a1-41a1-a1a1-a1a1a1a1a1a1/entries"
+          },
+          {
+            "body": "",
+            "method": "GET",
+            "path": "/v1/lists/a1a1a1a1-a1a1-41a1-a1a1-a1a1a1a1a1a1/entries?after=0&limit=1000"
+          },
+          {
+            "body": "01f503010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100",
+            "method": "POST",
+            "path": "/v1/lists/a1a1a1a1-a1a1-41a1-a1a1-a1a1a1a1a1a1/entries"
+          },
+          {
+            "body": "0100",
+            "method": "POST",
+            "path": "/v1/lists/a1a1a1a1-a1a1-41a1-a1a1-a1a1a1a1a1a1/entries"
+          },
+          {
+            "body": "01011b010018010101010101010101010101010101010101010101010101",
+            "method": "POST",
+            "path": "/v1/lists/a1a1a1a1-a1a1-41a1-a1a1-a1a1a1a1a1a1/entries"
+          },
+          {
+            "body": "",
+            "method": "GET",
+            "path": "/v1/lists/a1a1a1a1-a1a1-41a1-a1a1-a1a1a1a1a1a1/entries?after=1&limit=1000"
+          },
+          {
+            "body": "",
+            "method": "GET",
+            "path": "/v1/lists/a1a1a1a1-a1a1-41a1-a1a1-a1a1a1a1a1a1/entries?after=0&limit=0"
+          },
+          {
+            "body": "",
+            "method": "GET",
+            "path": "/v1/lists/a1a1a1a1-a1a1-41a1-a1a1-a1a1a1a1a1a1/entries?after=100&limit=10"
+          }
+        ],
+        "now_ms": 1793782800000,
+        "origin": "https://sync.todomu.app",
+        "person": 1,
+        "rate_limits": false,
+        "register_pow_bits": 0
+      },
+      "expect": {
+        "answers": [
+          {
+            "response": {
+              "len": 1,
+              "variant": "Appended"
+            },
+            "status": 200
+          },
+          {
+            "response": {
+              "code": "NoAccess",
+              "retry_after_ms": null,
+              "variant": "Error"
+            },
+            "status": 403
+          },
+          {
+            "response": {
+              "base": 0,
+              "entries": [
+                "0100079a610101be0101a1a1a1a1a1a141a1a1a1a1a1a1a1a1a100000000aab8c1896068459f3c84b6ca2bdab29e6d73f077e28ac8bb76bf2614384b8109011ac79866d665f7b93bbddd0f9ad1a004ff9f409ab0287a8b42b8d5a0cdd2d14c478b3ec149c4761e1173803c0438d3f36fcf6765b02319e6366298e99523132500000000000000009c8e43a0ff6fbfe042d7ff295e93bf17fed5dff54f5c06f3d281f3c096e4bc8c3b921472ecd395c4ca7e8b2ca36c725b828a7b4538c509bcf3ed7b14ed0d7f090000"
+              ],
+              "len": 1,
+              "variant": "Entries"
+            },
+            "status": 200
+          },
+          {
+            "response": {
+              "code": "TooLarge",
+              "retry_after_ms": null,
+              "variant": "Error"
+            },
+            "status": 413
+          },
+          {
+            "response": {
+              "len": 1,
+              "variant": "Appended"
+            },
+            "status": 200
+          },
+          {
+            "response": {
+              "len": 2,
+              "variant": "Appended"
+            },
+            "status": 200
+          },
+          {
+            "response": {
+              "base": 0,
+              "entries": [
+                "0100079a61010018010101010101010101010101010101010101010101010101"
+              ],
+              "len": 2,
+              "variant": "Entries"
+            },
+            "status": 200
+          },
+          {
+            "response": {
+              "base": 0,
+              "entries": [],
+              "len": 2,
+              "variant": "Entries"
+            },
+            "status": 200
+          },
+          {
+            "response": {
+              "base": 0,
+              "entries": [],
+              "len": 2,
+              "variant": "Entries"
+            },
+            "status": 200
+          }
+        ],
+        "session_expires_in_ms": 86400000
+      }
+    },
+    {
+      "name": "relay-share-link-first-write-wins",
+      "description": "Person 1 creates list A and registers a share link's key: Done. The same again: Done. Another key for the same link: Conflict.",
+      "spec": "6-relay.md#67-share-links",
+      "kind": "relay-exchange",
+      "input": {
+        "calls": [
+          {
+            "body": "0101c4010101be0101a1a1a1a1a1a141a1a1a1a1a1a1a1a1a100000000aab8c1896068459f3c84b6ca2bdab29e6d73f077e28ac8bb76bf2614384b8109011ac79866d665f7b93bbddd0f9ad1a004ff9f409ab0287a8b42b8d5a0cdd2d14c478b3ec149c4761e1173803c0438d3f36fcf6765b02319e6366298e99523132500000000000000009c8e43a0ff6fbfe042d7ff295e93bf17fed5dff54f5c06f3d281f3c096e4bc8c3b921472ecd395c4ca7e8b2ca36c725b828a7b4538c509bcf3ed7b14ed0d7f090000",
+            "method": "POST",
+            "path": "/v1/lists/a1a1a1a1-a1a1-41a1-a1a1-a1a1a1a1a1a1/entries"
+          },
+          {
+            "body": "01efcd9c084cd79be48eb42d61169475204af2a7334b78a07430f9c073a9562852",
+            "method": "PUT",
+            "path": "/v1/lists/a1a1a1a1-a1a1-41a1-a1a1-a1a1a1a1a1a1/links/c3c3c3c3-c3c3-43c3-83c3-c3c3c3c3c3c3"
+          },
+          {
+            "body": "01efcd9c084cd79be48eb42d61169475204af2a7334b78a07430f9c073a9562852",
+            "method": "PUT",
+            "path": "/v1/lists/a1a1a1a1-a1a1-41a1-a1a1-a1a1a1a1a1a1/links/c3c3c3c3-c3c3-43c3-83c3-c3c3c3c3c3c3"
+          },
+          {
+            "body": "013333333333333333333333333333333333333333333333333333333333333333",
+            "method": "PUT",
+            "path": "/v1/lists/a1a1a1a1-a1a1-41a1-a1a1-a1a1a1a1a1a1/links/c3c3c3c3-c3c3-43c3-83c3-c3c3c3c3c3c3"
+          }
+        ],
+        "now_ms": 1793782800000,
+        "origin": "https://sync.todomu.app",
+        "person": 1,
+        "rate_limits": false,
+        "register_pow_bits": 0
+      },
+      "expect": {
+        "answers": [
+          {
+            "response": {
+              "len": 1,
+              "variant": "Appended"
+            },
+            "status": 200
+          },
+          {
+            "response": {
+              "variant": "Done"
+            },
+            "status": 200
+          },
+          {
+            "response": {
+              "variant": "Done"
+            },
+            "status": 200
+          },
+          {
+            "response": {
+              "code": "Conflict",
+              "retry_after_ms": null,
+              "variant": "Error"
+            },
+            "status": 409
+          }
+        ],
+        "session_expires_in_ms": 86400000
+      }
+    },
+    {
+      "name": "relay-entry-versions",
+      "description": "The relay decodes each entry, never a sealed blob. After the genesis: an entry of version 02 is BadRequest, so is an entry kind it doesn't know (index 6), each for the whole append; an op whose sealed blob starts with a byte nobody uses yet (7f) goes in.",
+      "spec": "6-relay.md#versions-the-relay-doesnt-know",
+      "kind": "relay-exchange",
+      "input": {
+        "calls": [
+          {
+            "body": "0101c4010101be0101a1a1a1a1a1a141a1a1a1a1a1a1a1a1a100000000aab8c1896068459f3c84b6ca2bdab29e6d73f077e28ac8bb76bf2614384b8109011ac79866d665f7b93bbddd0f9ad1a004ff9f409ab0287a8b42b8d5a0cdd2d14c478b3ec149c4761e1173803c0438d3f36fcf6765b02319e6366298e99523132500000000000000009c8e43a0ff6fbfe042d7ff295e93bf17fed5dff54f5c06f3d281f3c096e4bc8c3b921472ecd395c4ca7e8b2ca36c725b828a7b4538c509bcf3ed7b14ed0d7f090000",
+            "method": "POST",
+            "path": "/v1/lists/a1a1a1a1-a1a1-41a1-a1a1-a1a1a1a1a1a1/entries"
+          },
+          {
+            "body": "010103020000",
+            "method": "POST",
+            "path": "/v1/lists/a1a1a1a1-a1a1-41a1-a1a1-a1a1a1a1a1a1/entries"
+          },
+          {
+            "body": "01021b01001801010101010101010101010101010101010101010101010103010600",
+            "method": "POST",
+            "path": "/v1/lists/a1a1a1a1-a1a1-41a1-a1a1-a1a1a1a1a1a1/entries"
+          },
+          {
+            "body": "01010b0100087f7f7f7f7f7f7f7f",
+            "method": "POST",
+            "path": "/v1/lists/a1a1a1a1-a1a1-41a1-a1a1-a1a1a1a1a1a1/entries"
+          }
+        ],
+        "now_ms": 1793782800000,
+        "origin": "https://sync.todomu.app",
+        "person": 1,
+        "rate_limits": false,
+        "register_pow_bits": 0
+      },
+      "expect": {
+        "answers": [
+          {
+            "response": {
+              "len": 1,
+              "variant": "Appended"
+            },
+            "status": 200
+          },
+          {
+            "response": {
+              "code": "BadRequest",
+              "retry_after_ms": null,
+              "variant": "Error"
+            },
+            "status": 400
+          },
+          {
+            "response": {
+              "code": "BadRequest",
+              "retry_after_ms": null,
+              "variant": "Error"
+            },
+            "status": 400
+          },
+          {
+            "response": {
+              "len": 2,
+              "variant": "Appended"
+            },
+            "status": 200
+          }
+        ],
+        "session_expires_in_ms": 86400000
+      }
+    }
+  ]
+}
